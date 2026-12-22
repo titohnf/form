@@ -218,7 +218,7 @@ export default async function HasilKodePage({ params }: { params: Promise<{ kode
         )}
       </main>
       <footer className="pb-4 text-center">
-        <span className="rounded-full bg-white px-4 py-1.5 text-xs text-gray-600 shadow">© Bimbel Tera</span>
+        <span className="rounded-full bg-white px-4 py-1.5 text-sm text-gray-600 shadow">© Bimbel Tera</span>
       </footer>
     </div>
   );

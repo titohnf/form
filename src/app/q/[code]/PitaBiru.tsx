@@ -41,7 +41,7 @@ export default function PitaBiru({
           />
           <div className="min-w-0 leading-tight">
             <p className="text-base font-bold tracking-wide sm:text-lg">BIMBEL TERA</p>
-            <p className="truncate text-xs text-blue-100 sm:text-sm" title={subjudul}>
+            <p className="truncate text-sm text-blue-100" title={subjudul}>
               {subjudul}
             </p>
           </div>
