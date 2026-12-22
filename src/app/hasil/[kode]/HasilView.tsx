@@ -409,7 +409,7 @@ function Legenda() {
         <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> 75% ke atas
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="h-3.5 w-0.5" style={{ background: "repeating-linear-gradient(to bottom, #d97706 0 3px, transparent 3px 5px)" }} /> acuan nasional
+        <span className="h-3.5 w-0.5" style={{ background: "repeating-linear-gradient(to bottom, #d97706 0 3px, transparent 3px 5px)" }} /> perkiraan rata-rata nasional
       </span>
       <span className="flex items-center gap-1.5">
         <span className="h-3.5 w-0.5 rounded bg-slate-500" /> rata-rata peserta lain
@@ -476,7 +476,7 @@ function TrenMapel({ nama, titik, onPilih, children }: { nama: string; titik: Ri
           <span className="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-700">Tetap</span>
         ) : (
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${arah === "naik" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold ${arah === "naik" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}
           >
             {arah === "naik" ? "▲ Naik" : "▼ Turun"} {f(Math.abs(selisih), 1)} poin
           </span>
@@ -528,7 +528,7 @@ function TrenMapel({ nama, titik, onPilih, children }: { nama: string; titik: Ri
         )}
         {adaNas.length > 0 && (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0 w-4 border-t-2 border-dotted border-amber-600" /> acuan nasional (perkiraan, hanya soal dari portal TKA)
+            <span className="inline-block h-0 w-4 border-t-2 border-dotted border-amber-600" /> perkiraan rata-rata nasional (hanya soal dari portal TKA)
           </span>
         )}
       </div>
@@ -538,7 +538,7 @@ function TrenMapel({ nama, titik, onPilih, children }: { nama: string; titik: Ri
   );
 }
 
-/** Indikator dianggap "salah" bila capaiannya di try out itu di bawah ini. */
+/** Topik dianggap "salah" bila capaiannya di try out itu di bawah ini. */
 const BATAS_SALAH = 50;
 
 interface TitikLemah {
@@ -607,7 +607,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
     return (
       <div className="min-w-0 border-t border-gray-100 pt-5">
         <p className="text-sm font-semibold text-gray-900">Perlu dilatih lagi</p>
-        <p className="mt-0.5 text-xs text-gray-500">Indikator yang jawabannya salah di try out ini.</p>
+        <p className="mt-0.5 text-xs text-gray-500">Topik yang jawabannya salah di try out ini.</p>
         {baru.length > 0 ? (
           <ul className="mt-3 space-y-3">
             {baru.slice(0, 5).map((e) => (
@@ -615,7 +615,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
             ))}
           </ul>
         ) : (
-          <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada indikator yang salah.</p>
+          <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada topik yang salah.</p>
         )}
       </div>
     );
@@ -651,7 +651,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
 
       {tab === "latih" ? (
         <>
-          <p className="mt-3 text-xs text-gray-500">Indikator yang salah di setiap try out yang menguji.</p>
+          <p className="mt-3 text-xs text-gray-500">Topik yang salah di setiap try out yang menguji.</p>
           {berulang.length > 0 ? (
             <ul className="mt-3 space-y-3">
               {berulang.slice(0, 5).map((e) => (
@@ -659,7 +659,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
               ))}
             </ul>
           ) : (
-            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada indikator yang salah di semua try out. Bagus!</p>
+            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada topik yang salah di semua try out. Bagus!</p>
           )}
         </>
       ) : (
@@ -688,7 +688,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
   );
 }
 
-/** Rata-rata capaian per bidang (tingkat paling atas) dari SEMUA try out mapel ini; soal tiap try out digabung. */
+/** Rata-rata capaian per bagian materi (tingkat paling atas) dari SEMUA try out mapel ini; soal tiap try out digabung. */
 function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
   if (titik.length < 2) return null; // satu try out saja: isinya sama dengan tab Try Out 1
   const nama: string[] = [];
@@ -710,8 +710,8 @@ function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
 
   return (
     <div className="border-t border-gray-100 pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
-      <p className="text-sm font-semibold text-gray-900">Rata-rata capaian per bidang</p>
-      <p className="mt-0.5 text-xs text-gray-500">Gabungan {titik.length} try out. Garis putus-putus oranye = acuan nasional (hanya dari soal portal TKA), garis abu-abu = rata-rata peserta lain.</p>
+      <p className="text-sm font-semibold text-gray-900">Rata-rata capaian per bagian materi</p>
+      <p className="mt-0.5 text-xs text-gray-500">Gabungan {titik.length} try out. Garis putus-putus oranye = perkiraan rata-rata nasional (hanya dari soal portal TKA), garis abu-abu = rata-rata peserta lain.</p>
       <ul className="mt-3 space-y-4">
         {baris.map((b) => (
           <li key={b.nm}>
@@ -750,6 +750,7 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
   return (
     <section id={`mapel-${id}`} aria-label={nama} className="scroll-mt-16 rounded-2xl border border-gray-200 bg-white shadow-sm">
       <div className="border-b border-gray-100 px-5 pt-4">
+        <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1b4f94]">Try Out TKA</p>
         <h2 className="text-lg font-semibold leading-snug text-gray-900">{nama}</h2>
         <div role="tablist" aria-label={`Tampilan ${nama}`} className="-mb-px mt-3 flex gap-1 overflow-x-auto">
           {semuaTab.map((t) => {
@@ -785,7 +786,7 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
               .filter((x) => x.soalDitinjau > 0)
               .map((x) => `${label(x.id)}: ${x.soalDitinjau} soal`)
               .join(", ")}
-            ). Nilai dan daftar bidang yang perlu dilatih dihitung memakai kunci sementara, jadi bisa sedikit bergeser setelah verifikasi selesai.
+            ). Nilai dan daftar topik yang perlu dilatih dihitung memakai kunci sementara, jadi bisa sedikit bergeser setelah verifikasi selesai.
           </p>
         )}
         {!p ? (
@@ -817,7 +818,7 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
                 </div>
                 {p.nasionalNilai !== null && (
                   <div>
-                    <dt className="text-xs text-gray-500">Acuan nasional (perkiraan)</dt>
+                    <dt className="text-xs text-gray-500">Perkiraan rata-rata nasional</dt>
                     <dd className="font-semibold text-gray-900">{f(p.nasionalNilai, 1)}</dd>
                   </div>
                 )}
@@ -835,8 +836,8 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
             <>
               <div className="space-y-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">Capaian per bidang</h3>
-                  <p className="mt-0.5 text-xs text-gray-500">Ketuk sebuah bidang untuk melihat rinciannya sampai ke nomor soal.</p>
+                  <h3 className="text-sm font-semibold text-gray-900">Capaian per bagian materi</h3>
+                  <p className="mt-0.5 text-xs text-gray-500">Ketuk sebuah bagian untuk melihat rinciannya sampai ke nomor soal.</p>
                 </div>
                 <Legenda />
                 <div className="space-y-2">
@@ -846,7 +847,7 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
                 </div>
                 {p.jumlahBerpeta < p.jumlahSoal && (
                   <p className="text-xs text-gray-500">
-                    {p.jumlahBerpeta} dari {p.jumlahSoal} soal terhitung di rincian bidang. Sisanya belum dikelompokkan ke bidang tertentu,
+                    {p.jumlahBerpeta} dari {p.jumlahSoal} soal terhitung di rincian bagian materi. Sisanya belum dikelompokkan ke bidang tertentu,
                     tetapi tetap masuk ke nilai.
                   </p>
                 )}
@@ -854,7 +855,7 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
             </>
           ) : (
             <div className="rounded-2xl border border-gray-200 bg-white p-5 text-sm text-gray-600">
-              Rincian per bidang belum tersedia untuk try out ini. Nilai di atas tetap lengkap dan dihitung dari seluruh soal.
+              Rincian per bagian materi belum tersedia untuk try out ini. Nilai di atas tetap lengkap dan dihitung dari seluruh soal.
             </div>
           )}
 
@@ -865,7 +866,177 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
   );
 }
 
-export default function HasilView({ nama, paket, waAdmin }: { nama: string; paket: RingkasanPaket[]; waAdmin: string }) {
+/* ===== Ringkasan untuk orang tua ===== */
+
+interface BagianRata {
+  nama: string;
+  rata: number;
+}
+
+/** Rata-rata capaian tiap bagian materi (tingkat paling atas) dari semua try out satu mapel. */
+function hitungBagian(titik: RingkasanPaket[]): BagianRata[] {
+  const nama: string[] = [];
+  for (const t of titik) for (const e of t.pohon) if (!nama.includes(e.nama)) nama.push(e.nama);
+  const hasil: BagianRata[] = [];
+  for (const nm of nama) {
+    const per = titik.map((t) => t.pohon.find((x) => x.nama === nm)).filter((e): e is Simpul => !!e && e.persen !== null);
+    const soal = per.reduce((a, e) => a + e.jumlahSoal, 0);
+    if (soal > 0) hasil.push({ nama: nm, rata: per.reduce((a, e) => a + (e.persen as number) * e.jumlahSoal, 0) / soal });
+  }
+  return hasil;
+}
+
+interface RingkasanMapel {
+  nama: string;
+  jumlah: number;
+  rataNilai: number;
+  terakhir: number;
+  selisih: number | null;
+  /** Selisih nilai terakhir siswa terhadap rata-rata peserta lain di try out yang sama; null bila belum ada pembanding. */
+  banding: { selisih: number; n: number } | null;
+  kuat: string[];
+  /** Bagian terbaik bila belum ada yang mencapai 60%. */
+  awal: string[];
+  prioritas: string[];
+  kalimat: string;
+}
+
+function susunRingkasan(nama: string, namaDepan: string, titik: RingkasanPaket[]): RingkasanMapel {
+  const rataNilai = titik.reduce((a, t) => a + t.nilai, 0) / titik.length;
+  const terakhir = titik[titik.length - 1].nilai;
+  const selisih = titik.length > 1 ? terakhir - titik[0].nilai : null;
+  const tAda = [...titik].reverse().find((t) => t.rataNilai !== null);
+  const banding = tAda ? { selisih: tAda.nilai - (tAda.rataNilai as number), n: tAda.jumlahPeserta } : null;
+
+  const bagian = hitungBagian(titik).sort((a, b) => b.rata - a.rata);
+  const kuatBagian = bagian.filter((b) => b.rata >= 60).slice(0, 2);
+  // Belum ada yang mencapai 60%: tampilkan bagian terbaiknya sebagai titik awal, asal tidak terlalu rendah.
+  const awalBagian = kuatBagian.length === 0 ? bagian.filter((b) => b.rata >= 40).slice(0, 1) : [];
+  const { berulang, baru } = hitungLemah(titik);
+  const prioritas = (berulang.length > 0 ? berulang : baru).slice(0, 3).map((e) => e.nama);
+
+  const tingkat = rataNilai >= 75 ? "sudah kuat" : rataNilai >= 50 ? "cukup baik" : "masih perlu banyak penguatan";
+  let kalimat = `${namaDepan} ${tingkat} di try out TKA ${nama} (rata-rata nilai ${f(rataNilai)}).`;
+  if (banding) {
+    const d = banding.selisih;
+    kalimat +=
+      Math.abs(d) < 2
+        ? " Nilainya sejajar dengan rata-rata peserta lain."
+        : d > 0
+          ? ` Nilainya ${f(d)} poin di atas rata-rata peserta lain.`
+          : ` Nilainya ${f(-d)} poin di bawah rata-rata peserta lain.`;
+  }
+  if (bagian.length >= 2 && bagian[0].rata - bagian[bagian.length - 1].rata >= 10) {
+    const lemah = bagian[bagian.length - 1];
+    kalimat += ` Bagian yang paling perlu didampingi: ${lemah.nama} (${f(lemah.rata)}%).`;
+  }
+  return {
+    nama,
+    jumlah: titik.length,
+    rataNilai,
+    terakhir,
+    selisih,
+    banding,
+    kuat: kuatBagian.map((b) => `${b.nama} (${f(b.rata)}%)`),
+    awal: awalBagian.map((b) => `${b.nama} (${f(b.rata)}%)`),
+    prioritas,
+    kalimat,
+  };
+}
+
+function KartuRingkasan({ r, i, onRincian }: { r: RingkasanMapel; i: number; onRincian: (i: number) => void }) {
+  const kecil = "rounded-full px-2.5 py-1 text-xs font-semibold";
+  return (
+    <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-label={`Ringkasan TKA ${r.nama}`}>
+      <div className="flex items-center gap-4">
+        <Cincin nilai={r.rataNilai} ukuran={92} />
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1b4f94]">Try Out TKA</p>
+          <h2 className="text-base font-semibold leading-snug text-gray-900">{r.nama}</h2>
+          <p className="mt-0.5 text-xs text-gray-500">
+            {r.jumlah > 1 ? `Nilai rata-rata ${r.jumlah} try out TKA` : "Nilai try out TKA"}
+            {r.jumlah > 1 && ` · terakhir ${f(r.terakhir)}`}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className={`${kecil} ${warna(r.rataNilai).latar} ${warna(r.rataNilai).teks}`}>{warna(r.rataNilai).label}</span>
+            {r.banding &&
+              (Math.abs(r.banding.selisih) < 2 ? (
+                <span className={`${kecil} bg-gray-100 text-gray-700`}>Sejajar rata-rata peserta lain</span>
+              ) : r.banding.selisih > 0 ? (
+                <span className={`${kecil} bg-emerald-50 text-emerald-700`}>{f(r.banding.selisih)} poin di atas rata-rata peserta lain</span>
+              ) : (
+                <span className={`${kecil} bg-amber-50 text-amber-800`}>{f(-r.banding.selisih)} poin di bawah rata-rata peserta lain</span>
+              ))}
+            {r.selisih !== null && Math.abs(r.selisih) >= 3 && (
+              <span className={`${kecil} ${r.selisih > 0 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                {r.selisih > 0 ? "▲ Naik" : "▼ Turun"} {f(Math.abs(r.selisih))} poin dari try out pertama
+              </span>
+            )}
+            {r.selisih !== null && Math.abs(r.selisih) < 3 && <span className={`${kecil} bg-gray-100 text-gray-700`}>Nilai stabil</span>}
+          </div>
+        </div>
+      </div>
+
+      <p className="mt-4 text-sm leading-relaxed text-gray-800">{r.kalimat}</p>
+
+      <div className="mt-4 space-y-3">
+        <div className="rounded-xl bg-emerald-50 p-3.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">Yang sudah baik</p>
+          {r.kuat.length > 0 ? (
+            <ul className="mt-1.5 space-y-1 text-sm text-emerald-950">
+              {r.kuat.map((k) => (
+                <li key={k}>✓ {k}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1.5 text-sm text-emerald-950">
+              {r.awal.length > 0 ? (
+                <>Belum ada bagian yang menonjol. Titik awal yang paling menjanjikan: <span className="font-medium">{r.awal[0]}</span>.</>
+              ) : (
+                "Belum ada bagian yang menonjol di try out ini. Itu wajar di tahap awal persiapan."
+              )}
+            </p>
+          )}
+        </div>
+        <div className="rounded-xl bg-amber-50 p-3.5">
+          <p className="text-xs font-semibold uppercase tracking-wide text-amber-900">Paling perlu didampingi</p>
+          {r.prioritas.length > 0 ? (
+            <ul className="mt-1.5 space-y-1.5 text-sm text-amber-950">
+              {r.prioritas.map((k) => (
+                <li key={k} className="flex gap-1.5">
+                  <span aria-hidden="true">•</span>
+                  <span>{k}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1.5 text-sm text-amber-950">Tidak ada topik yang salah berulang. Tinggal dijaga dan diasah dengan soal yang lebih menantang.</p>
+          )}
+        </div>
+      </div>
+
+      <button type="button" onClick={() => onRincian(i)} className="mt-4 text-sm font-medium text-[#1b4f94] underline">
+        Lihat rincian TKA {r.nama}
+      </button>
+    </section>
+  );
+}
+
+/** "Matematika SD Kelas 6" → "Matematika" untuk kalimat pembuka. */
+const namaPendek = (nm: string) => nm.replace(/\s+(SD|SMP|SMA|SMK|MA)(\s.*)?$/i, "");
+
+/** Satu kalimat gambaran besar lintas mapel. */
+function kalimatGabungan(namaDepan: string, r: RingkasanMapel[]) {
+  if (r.length === 1) return `${namaDepan} ${r[0].rataNilai >= 75 ? "sudah kuat" : r[0].rataNilai >= 50 ? "cukup baik" : "masih perlu banyak penguatan"} di ${namaPendek(r[0].nama)}.`;
+  const urut = [...r].sort((a, b) => b.rataNilai - a.rataNilai);
+  const atas = urut[0];
+  const bawah = urut[urut.length - 1];
+  if (atas.rataNilai - bawah.rataNilai < 8) return `${namaDepan} punya kesiapan yang seimbang di ${r.map((x) => namaPendek(x.nama)).join(" dan ")}.`;
+  return `${namaDepan} paling kuat di ${namaPendek(atas.nama)} (${f(atas.rataNilai)}) dan paling perlu didampingi di ${namaPendek(bawah.nama)} (${f(bawah.rataNilai)}).`;
+}
+
+export default function HasilView({ nama, kode, paket, waAdmin }: { nama: string; kode: string; paket: RingkasanPaket[]; waAdmin: string }) {
+  const namaDepan = nama.trim().split(/\s+/)[0] || nama;
   // Kelompokkan per mapel, tiap kelompok diurut dari pengerjaan paling awal.
   const kelompok = new Map<string, RingkasanPaket[]>();
   for (const x of paket) {
@@ -876,10 +1047,15 @@ export default function HasilView({ nama, paket, waAdmin }: { nama: string; pake
   const mapel = [...kelompok.entries()]
     .map(([nm, t]) => [nm, [...t].sort((a, b) => a.dikirim.localeCompare(b.dikirim))] as const)
     .sort((a, b) => Number(!/^Matematika/i.test(a[0])) - Number(!/^Matematika/i.test(b[0])));
+  const ringkasan = mapel.map(([nm, t]) => susunRingkasan(nm, namaDepan, t));
+  const adaDitinjau = paket.some((x) => x.soalDitinjau > 0);
+  const adaSmaSmk = mapel.some(([nm]) => /^(?:.*\s)?(SMA|SMK|MA)(?:\s.*)?$/i.test(nm));
 
+  const [rincian, setRincian] = useState(false);
   const [aktifMapel, setAktifMapel] = useState("0");
   // Tab mapel ikut berganti sesuai bagian yang sedang dibaca.
   useEffect(() => {
+    if (!rincian) return;
     const bagian = mapel.map((_, i) => document.getElementById(`mapel-${i}`)).filter((e): e is HTMLElement => !!e);
     if (bagian.length < 2) return;
     const pengamat = new IntersectionObserver(
@@ -892,66 +1068,146 @@ export default function HasilView({ nama, paket, waAdmin }: { nama: string; pake
     bagian.forEach((e) => pengamat.observe(e));
     return () => pengamat.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mapel.length]);
+  }, [mapel.length, rincian]);
 
   const keMapel = (i: number) => {
     setAktifMapel(String(i));
     document.getElementById(`mapel-${i}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  const bukaRincian = (i: number) => {
+    setRincian(true);
+    setTimeout(() => keMapel(i), 60);
+  };
+
+  // Pesan WhatsApp memuat topik prioritas, supaya admin langsung tahu konteksnya.
+  const topikPesan = ringkasan.flatMap((r) => r.prioritas.slice(0, 2).map((t) => `TKA ${r.nama}: ${t}`));
+  const pesanWa = encodeURIComponent(
+    `Halo Bimbel Tera, saya orang tua ${nama} (kode peserta ${kode}). Saya sudah membaca hasil try out TKA ${namaDepan}` +
+      (topikPesan.length > 0 ? ` dan ingin tahu rencana belajar menuju TKA untuk topik yang masih lemah:\n- ${topikPesan.join("\n- ")}\n` : ". ") +
+      `Mohon info berlangganan Tera yang sesuai.`,
+  );
+  const hrefWa = `https://wa.me/${waAdmin}?text=${pesanWa}`;
+
+  // Bilah ajakan di bawah layar disembunyikan saat kartu ajakan utama sedang terlihat.
+  const kartuCta = useRef<HTMLDivElement>(null);
+  const [ctaTerlihat, setCtaTerlihat] = useState(false);
+  useEffect(() => {
+    const el = kartuCta.current;
+    if (!el) return;
+    const pengamat = new IntersectionObserver(([e]) => setCtaTerlihat(e.isIntersecting), { threshold: 0.2 });
+    pengamat.observe(el);
+    return () => pengamat.disconnect();
+  }, []);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 pb-20">
       <div>
-        <h1 className="text-xl font-semibold text-gray-900">Halo, {nama}</h1>
-        <p className="mt-0.5 text-sm text-gray-600">{paket.length} try out sudah selesai dikerjakan</p>
+        <h1 className="text-xl font-semibold text-gray-900">Hasil Try Out TKA {nama}</h1>
+        <p className="mt-0.5 text-sm text-gray-600">{paket.length} try out TKA sudah selesai dikerjakan. Berikut ringkasan kesiapan {namaDepan} menghadapi TKA, dan rinciannya ada di bawah.</p>
       </div>
 
-      {mapel.length > 1 && (
-        <nav
-          aria-label="Pilih mapel"
-          className="sticky top-0 z-10 -mx-4 -mt-4 border-b border-gray-200 bg-[#eef3f8]/95 px-4 py-3 backdrop-blur"
-        >
-          <div role="tablist" className="flex gap-2 overflow-x-auto">
-            {mapel.map(([nm], i) => {
-              const on = aktifMapel === String(i);
-              return (
-                <button
-                  key={nm}
-                  role="tab"
-                  type="button"
-                  aria-selected={on}
-                  onClick={() => keMapel(i)}
-                  className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
-                    on ? "border-[#1b4f94] bg-[#1b4f94] text-white" : "border-gray-300 bg-white text-gray-700 hover:border-[#2a6ab5]"
-                  }`}
-                >
-                  {nm}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
-      )}
+      <p className="rounded-2xl bg-[#1b4f94] px-5 py-4 text-base font-semibold leading-snug text-white shadow-sm">{kalimatGabungan(namaDepan, ringkasan)}</p>
 
-      {mapel.map(([nm, titik], i) => (
-        <BagianMapel key={nm} id={String(i)} nama={nm} titik={titik} />
+      {ringkasan.map((r, i) => (
+        <KartuRingkasan key={r.nama} r={r} i={i} onRincian={bukaRincian} />
       ))}
 
-          <div className="rounded-2xl border border-[#2a6ab5]/30 bg-gradient-to-br from-blue-50 to-white p-5">
-            <h3 className="text-base font-semibold text-[#1b4f94]">Mau lebih siap menghadapi TKA?</h3>
-            <p className="mt-2 text-sm text-gray-700">
-              Dengan berlangganan Tera, {nama} bisa berlatih soal dan membuka materi belajar sesuai bidang yang masih lemah, lengkap dengan
-              laporan kemajuannya. Semua riwayat try out ini ikut tersimpan di akun.
+      <div ref={kartuCta} className="rounded-2xl border border-[#2a6ab5]/30 bg-gradient-to-br from-blue-50 to-white p-5">
+        <h3 className="text-base font-semibold text-[#1b4f94]">Rencana belajar menuju TKA untuk {namaDepan}</h3>
+        {topikPesan.length > 0 ? (
+          <p className="mt-2 text-sm text-gray-700">
+            Di Tera, latihan soal dan materi disusun per topik, jadi persiapan TKA bisa langsung difokuskan ke {topikPesan.length} topik yang paling perlu didampingi (tercantum di atas).
+          </p>
+        ) : (
+          <p className="mt-2 text-sm text-gray-700">Hasil {namaDepan} sudah baik. Di Tera, latihan soal dan materi bisa dipakai untuk menjaga dan mengasah kesiapannya menghadapi TKA.</p>
+        )}
+        <p className="mt-3 text-sm text-gray-700">Riwayat try out TKA ini ikut tersimpan di akun Tera, lengkap dengan laporan kemajuan persiapan TKA.</p>
+        <a
+          href={hrefWa}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-4 inline-block rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+        >
+          Tanyakan rencana belajar TKA lewat WhatsApp
+        </a>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          aria-expanded={rincian}
+          onClick={() => setRincian((v) => !v)}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 text-left shadow-sm"
+        >
+          <span>
+            <span className="block text-sm font-semibold text-gray-900">{rincian ? "Sembunyikan rincian" : "Lihat rincian lengkap"}</span>
+            <span className="block text-xs text-gray-500">Grafik nilai, capaian per bagian materi, serta soal dan jawaban</span>
+          </span>
+          <svg viewBox="0 0 20 20" className={`h-5 w-5 shrink-0 text-gray-400 transition-transform ${rincian ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </div>
+
+      {rincian && (
+        <div className="space-y-8">
+          {mapel.length > 1 && (
+            <nav aria-label="Pilih mapel" className="sticky top-0 z-10 -mx-4 border-b border-gray-200 bg-[#eef3f8]/95 px-4 py-3 backdrop-blur">
+              <div role="tablist" className="flex gap-2 overflow-x-auto">
+                {mapel.map(([nm], i) => {
+                  const on = aktifMapel === String(i);
+                  return (
+                    <button
+                      key={nm}
+                      role="tab"
+                      type="button"
+                      aria-selected={on}
+                      onClick={() => keMapel(i)}
+                      className={`shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition ${
+                        on ? "border-[#1b4f94] bg-[#1b4f94] text-white" : "border-gray-300 bg-white text-gray-700 hover:border-[#2a6ab5]"
+                      }`}
+                    >
+                      {nm}
+                    </button>
+                  );
+                })}
+              </div>
+            </nav>
+          )}
+          {mapel.map(([nm, titik], i) => (
+            <BagianMapel key={nm} id={String(i)} nama={nm} titik={titik} />
+          ))}
+        </div>
+      )}
+
+      {(adaDitinjau || adaSmaSmk) && (
+        <div className="space-y-1 text-[11px] leading-relaxed text-gray-500">
+          {adaDitinjau && (
+            <p>Catatan data: kunci jawaban sebagian soal masih diverifikasi, jadi nilai dan daftar topik bisa sedikit bergeser setelah verifikasi selesai.</p>
+          )}
+          {adaSmaSmk && (
+            <p>Nilai di halaman ini dihitung dari poin soal (skala 0–100). Skor TKA resmi SMA/SMK memakai skala 200–800 dengan metode IRT, jadi angkanya tidak bisa dikonversi langsung.</p>
+          )}
+        </div>
+      )}
+
+      {!ctaTerlihat && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-gray-200 bg-white/95 px-4 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+            <p className="min-w-0 text-sm text-gray-800">
+              Ingin {namaDepan} lebih siap TKA? <span className="hidden sm:inline">Tanya rencana belajarnya.</span>
             </p>
             <a
-              href={`https://wa.me/${waAdmin}?text=${paket[0].pesanWa}`}
+              href={hrefWa}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-4 inline-block rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
+              className="shrink-0 rounded-full bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700"
             >
-              Tanya info berlangganan lewat WhatsApp
+              Tanya via WhatsApp
             </a>
           </div>
+        </div>
+      )}
     </div>
   );
 }
