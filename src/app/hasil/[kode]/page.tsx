@@ -2,8 +2,8 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import PitaBiru from "@/app/q/[code]/PitaBiru";
 import { NOMOR_WA_ADMIN } from "@/lib/kontak";
+import HasilView, { type RingkasanPaket } from "./HasilView";
 import {
-  indikatorTerlemah,
   sisipkanPembanding,
   susunPohon,
   type PetaKompetensi,
@@ -22,6 +22,12 @@ interface SoalHasil {
   kompetensi: PetaKompetensi | null;
   skor: number;
   skor_rata: number | null;
+  tipe: string;
+  prompt: string;
+  opsi: unknown;
+  jawaban: unknown;
+  kunci: unknown;
+  kunci_ditinjau: boolean;
 }
 interface PaketHasil {
   quiz_id: string;
@@ -38,37 +44,50 @@ interface HasilPeserta {
 }
 
 const MIN_PEMBANDING = 3;
-const f = (n: number, d = 0) => n.toLocaleString("id-ID", { minimumFractionDigits: d, maximumFractionDigits: d });
 
-/** Satu baris capaian: batang peserta, garis nasional, dan pembanding peserta lain. */
-function Batang({ s }: { s: Simpul }) {
-  const p = s.persen ?? 0;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="text-sm font-medium text-gray-900">{s.nama}</p>
-        <p className="text-sm font-semibold text-gray-900">{f(p)}%</p>
-      </div>
-      <div className="relative mt-1.5 h-3 rounded-full bg-gray-100">
-        <div className="h-3 rounded-full bg-[#2a6ab5]" style={{ width: `${Math.min(100, Math.max(0, p))}%` }} />
-        {s.nasional !== null && (
-          <span
-            className="absolute -top-1 h-5 w-0.5 bg-gray-900"
-            style={{ left: `${Math.min(100, Math.max(0, s.nasional))}%` }}
-            title={`Nasional ${f(s.nasional)}%`}
-          />
-        )}
-      </div>
-      <p className="mt-1 text-xs text-gray-500">
-        {s.jumlahSoal} soal
-        {s.nasional !== null && <> · nasional {f(s.nasional)}%</>}
-        {s.pembanding !== null && <> · rata-rata peserta {f(s.pembanding)}%</>}
-      </p>
-    </div>
-  );
+/** Semua indikator (daun pohon) yang punya capaian. */
+function daunIndikator(pohon: Simpul[]): Simpul[] {
+  const daun: Simpul[] = [];
+  const telusuri = (s: Simpul[]) => {
+    for (const x of s) {
+      if (x.tingkat === "indikator") daun.push(x);
+      else telusuri(x.anak);
+    }
+  };
+  telusuri(pohon);
+  // Indikator bernama sama yang muncul di beberapa kompetensi digabung jadi satu baris:
+  // nomor soal disatukan, capaian dirata-rata menurut jumlah soalnya.
+  const gabung = new Map<string, Simpul>();
+  for (const d of daun) {
+    if (d.persen === null) continue;
+    const ada = gabung.get(d.nama);
+    if (!ada) {
+      gabung.set(d.nama, { ...d, anak: [] });
+      continue;
+    }
+    const total = ada.jumlahSoal + d.jumlahSoal;
+    ada.persen = ((ada.persen as number) * ada.jumlahSoal + d.persen * d.jumlahSoal) / total;
+    ada.jumlahSoal = total;
+    ada.nomorSoal = [...new Set([...ada.nomorSoal, ...d.nomorSoal])].sort((x, y) => x - y);
+  }
+  return [...gabung.values()];
 }
 
-function KartuPaket({ p, nama, kode }: { p: PaketHasil; nama: string; kode: string }) {
+/** Semua indikator mentah (tanpa digabung) dengan capaiannya, untuk membandingkan antar-try out di layar. */
+function indikatorMentah(pohon: Simpul[]) {
+  const hasil: { nama: string; persen: number; nomorSoal: number[]; jumlahSoal: number }[] = [];
+  const telusuri = (s: Simpul[]) => {
+    for (const x of s) {
+      if (x.tingkat === "indikator") {
+        if (x.persen !== null) hasil.push({ nama: x.nama, persen: x.persen, nomorSoal: x.nomorSoal, jumlahSoal: x.jumlahSoal });
+      } else telusuri(x.anak);
+    }
+  };
+  telusuri(pohon);
+  return hasil;
+}
+
+function ringkas(p: PaketHasil, nama: string, kode: string): RingkasanPaket {
   const soal: SoalAnalisis[] = p.soal.map((s) => ({ id: s.id, nomor: s.nomor, bobot: s.bobot, kompetensi: s.kompetensi }));
   const skorSaya: SkorAnalisis[] = p.soal.map((s) => ({ attemptId: "saya", questionId: s.id, skor: s.skor }));
   let pohon: Simpul[] = susunPohon(soal, skorSaya, ["saya"]);
@@ -84,79 +103,55 @@ function KartuPaket({ p, nama, kode }: { p: PaketHasil; nama: string; kode: stri
     rataNilai = bobotTotal > 0 ? (p.soal.reduce((a, s) => a + (s.skor_rata as number), 0) / bobotTotal) * 100 : null;
   }
 
-  const terlemah = indikatorTerlemah(pohon, 3);
+  // Perkiraan nilai nasional: persentase nasional tiap indikator, dibobotkan per soal. Hanya dipakai bila
+  // soal yang punya data nasional mencakup minimal separuh bobot (SMK, misalnya, tidak punya data nasional).
+  const bobotNasional = p.soal.reduce((a, s) => a + (s.kompetensi?.indikator.nasional != null ? s.bobot : 0), 0);
+  const nasionalNilai =
+    bobotTotal > 0 && bobotNasional / bobotTotal >= 0.5
+      ? p.soal.reduce((a, s) => a + (s.kompetensi?.indikator.nasional != null ? s.bobot * (s.kompetensi.indikator.nasional as number) : 0), 0) / bobotNasional
+      : null;
+
+  const daun = daunIndikator(pohon);
+  // Hanya yang benar-benar lemah (<75%) disebut "perlu diperkuat"; hanya yang benar-benar kuat (>=75%) disebut "kuat".
+  const terlemah = [...daun].sort((a, b) => (a.persen as number) - (b.persen as number)).filter((d) => (d.persen as number) < 75).slice(0, 3);
+  const terkuat = [...daun].sort((a, b) => (b.persen as number) - (a.persen as number)).filter((d) => (d.persen as number) >= 75).slice(0, 3);
+
   const pesanWa = encodeURIComponent(
     `Halo Bimbel Tera, saya orang tua ${nama} (kode peserta ${kode}). Setelah melihat hasil ${p.judul}, saya ingin tahu info berlangganan Tera untuk latihan yang sesuai.`,
   );
 
-  return (
-    <section className="space-y-4">
-      <h2 className="text-lg font-semibold text-gray-900">{p.judul}</h2>
-
-      <div className="rounded-lg bg-white p-6 text-center shadow">
-        <p className="text-sm text-gray-500">Nilai {nama}</p>
-        <p className="mt-1 text-5xl font-semibold text-[#1b4f94]">{f(nilai, 1)}</p>
-        <p className="mt-1 text-sm text-gray-500">
-          dari 100 · skor {f(skor, skor % 1 === 0 ? 0 : 1)} dari {f(bobotTotal)}
-        </p>
-        {rataNilai !== null && (
-          <p className="mt-3 inline-block rounded-full bg-blue-50 px-3 py-1 text-xs text-blue-900">
-            Rata-rata {p.jumlah_peserta} peserta: {f(rataNilai, 1)}
-          </p>
-        )}
-      </div>
-
-      {pohon.length > 0 && (
-        <div className="rounded-lg bg-white p-6 shadow">
-          <h3 className="text-sm font-semibold text-gray-900">Capaian per bidang</h3>
-          <p className="mt-1 text-xs text-gray-500">Batang biru = capaianmu. Garis hitam = capaian nasional.</p>
-          <div className="mt-4 space-y-5">
-            {pohon.map((s) => (
-              <Batang key={s.kunci} s={s} />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {terlemah.length > 0 && (
-        <div className="rounded-lg bg-white p-6 shadow">
-          <h3 className="text-sm font-semibold text-gray-900">Yang paling perlu diperkuat</h3>
-          <ol className="mt-3 space-y-3">
-            {terlemah.map((t, i) => (
-              <li key={t.kunci} className="flex gap-3 text-sm">
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-100 text-xs font-semibold text-amber-800">
-                  {i + 1}
-                </span>
-                <span className="text-gray-800">
-                  {t.nama}
-                  <span className="block text-xs text-gray-500">
-                    capaian {f(t.persen ?? 0)}% · soal no. {t.nomorSoal.join(", ")}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ol>
-        </div>
-      )}
-
-      <div className="rounded-lg border border-[#2a6ab5]/30 bg-gradient-to-br from-blue-50 to-white p-6 shadow">
-        <h3 className="text-base font-semibold text-[#1b4f94]">Mau lebih siap menghadapi TKA?</h3>
-        <p className="mt-2 text-sm text-gray-700">
-          Hasil di atas menunjukkan bagian mana yang masih bisa dinaikkan. Dengan berlangganan Tera, {nama} bisa berlatih
-          soal dan membuka materi belajar sesuai bidang yang masih lemah, lengkap dengan laporan kemajuannya. Semua
-          riwayat try out ini ikut tersimpan di akun.
-        </p>
-        <a
-          href={`https://wa.me/${NOMOR_WA_ADMIN}?text=${pesanWa}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-4 inline-block rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-green-700"
-        >
-          Tanya info berlangganan lewat WhatsApp
-        </a>
-      </div>
-    </section>
-  );
+  return {
+    id: p.quiz_id,
+    judul: p.judul,
+    dikirim: p.dikirim,
+    tanggal: p.dikirim
+      ? new Date(p.dikirim).toLocaleDateString("id-ID", { day: "numeric", month: "short", timeZone: "Asia/Jakarta" })
+      : "",
+    nilai,
+    skor,
+    skorMaks: bobotTotal,
+    jumlahPeserta: p.jumlah_peserta,
+    rataNilai,
+    nasionalNilai,
+    indikator: indikatorMentah(pohon),
+    butir: p.soal.map((s) => ({
+      nomor: s.nomor,
+      tipe: s.tipe,
+      prompt: s.prompt,
+      opsi: s.opsi,
+      jawaban: s.jawaban,
+      kunci: s.kunci,
+      ditinjau: s.kunci_ditinjau,
+      skor: s.skor,
+      bobot: s.bobot,
+    })),
+    pohon,
+    terlemah,
+    terkuat,
+    jumlahSoal: p.soal.length,
+    jumlahBerpeta: p.soal.filter((s) => s.kompetensi).length,
+    pesanWa,
+  };
 }
 
 export default async function HasilKodePage({ params }: { params: Promise<{ kode: string }> }) {
@@ -168,7 +163,7 @@ export default async function HasilKodePage({ params }: { params: Promise<{ kode
   return (
     <div className="flex min-h-screen flex-col bg-[#eef3f8]">
       <PitaBiru subjudul="HASIL TRY OUT" kanan={hasil ? <span className="text-sm font-medium">{hasil.nama}</span> : undefined} />
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-8 p-4 py-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 p-4 py-8">
         {!hasil ? (
           <div className="rounded-lg bg-white p-6 text-center shadow">
             <p className="font-medium text-gray-900">Kode tidak dikenal.</p>
@@ -187,7 +182,11 @@ export default async function HasilKodePage({ params }: { params: Promise<{ kode
             </p>
           </div>
         ) : (
-          hasil.paket.map((p) => <KartuPaket key={p.quiz_id} p={p} nama={hasil.nama} kode={decodeURIComponent(kode).toUpperCase()} />)
+          <HasilView
+            nama={hasil.nama}
+            waAdmin={NOMOR_WA_ADMIN}
+            paket={hasil.paket.map((p) => ringkas(p, hasil.nama, decodeURIComponent(kode).toUpperCase()))}
+          />
         )}
       </main>
       <footer className="pb-4 text-center">
