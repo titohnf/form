@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Simpul } from "@/lib/analisis-kompetensi";
 import IsiSoal from "@/lib/isi-soal";
 
@@ -114,7 +114,7 @@ function Pilihan({ teks, dipilih, kunci, tampilKunci }: { teks: string; dipilih:
   );
 }
 
-function SoalKartu({ b }: { b: Butir }) {
+function SoalKartu({ b, sembunyikanJudul }: { b: Butir; sembunyikanJudul?: boolean }) {
   const opsi = (b.opsi ?? {}) as { choices?: string[]; statements?: string[]; answer_labels?: string[]; statement_label?: string };
   const tampilKunci = !b.ditinjau && b.kunci !== null && b.kunci !== undefined;
   const tidakDijawab = b.jawaban === null || b.jawaban === undefined || (Array.isArray(b.jawaban) && b.jawaban.length === 0);
@@ -187,7 +187,7 @@ function SoalKartu({ b }: { b: Butir }) {
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-gray-900">Soal no. {b.nomor}</p>
+        {sembunyikanJudul ? <span /> : <p className="text-sm font-semibold text-gray-900">Soal no. {b.nomor}</p>}
         {status === "benar" && <Tanda kelas="bg-emerald-100 text-emerald-800">Benar</Tanda>}
         {status === "salah" && <Tanda kelas="bg-rose-100 text-rose-800">Salah</Tanda>}
         {status === "sebagian" && <Tanda kelas="bg-amber-100 text-amber-800">Sebagian benar</Tanda>}
@@ -202,29 +202,84 @@ function SoalKartu({ b }: { b: Butir }) {
   );
 }
 
-/** Tombol buka-tutup berisi soal, jawaban siswa, dan kunci. Bisa beberapa try out sekaligus. */
-function LihatSoal({ kelompok }: { kelompok: { label?: string; butir: Butir[] }[] }) {
-  const jumlah = kelompok.reduce((a, k) => a + k.butir.length, 0);
-  if (jumlah === 0) return null;
+/** Tombol yang membuka pop up berisi soal, jawaban siswa, dan kunci. Bisa beberapa try out sekaligus. */
+function LihatSoal({ kelompok, topik }: { kelompok: { label?: string; butir: Butir[] }[]; topik?: string }) {
+  const daftar = kelompok.flatMap((k) => k.butir.map((b) => ({ label: k.label, b })));
+  const [buka, setBuka] = useState(false);
+  const [idx, setIdx] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const isi = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (buka && !d.open) d.showModal();
+    if (!buka && d.open) d.close();
+  }, [buka]);
+  useEffect(() => {
+    isi.current?.scrollTo({ top: 0 });
+  }, [idx, buka]);
+
+  if (daftar.length === 0) return null;
+  const sekarang = daftar[Math.min(idx, daftar.length - 1)];
+  const tombol = "rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 disabled:opacity-40";
+
   return (
-    <details className="group/soal mt-2">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-[#1b4f94] [&::-webkit-details-marker]:hidden">
-        <span className="underline">Lihat soal dan jawaban ({jumlah})</span>
-        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 transition-transform group-open/soal:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </summary>
-      <div className="mt-3 space-y-4">
-        {kelompok.map((k, i) => (
-          <div key={i} className="space-y-3">
-            {k.label && <p className="text-xs font-semibold uppercase tracking-wide text-gray-500">{k.label}</p>}
-            {k.butir.map((b) => (
-              <SoalKartu key={b.nomor} b={b} />
-            ))}
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setIdx(0);
+          setBuka(true);
+        }}
+        className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-[#1b4f94] underline"
+      >
+        Lihat soal dan jawaban ({daftar.length})
+      </button>
+      <dialog
+        ref={dialog}
+        onClose={() => setBuka(false)}
+        onClick={(e) => {
+          if (e.target === dialog.current) setBuka(false);
+        }}
+        className="m-auto h-[100dvh] w-full max-w-2xl overflow-hidden rounded-none bg-white p-0 shadow-2xl backdrop:bg-black/50 sm:h-auto sm:max-h-[90vh] sm:rounded-2xl"
+      >
+        {buka && (
+          <div className="flex h-full max-h-[100dvh] flex-col sm:max-h-[90vh]">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-3">
+              <div className="min-w-0">
+                {topik && (
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500">Topik yang diuji</p>
+                )}
+                {topik && <p className="mt-0.5 text-sm font-semibold leading-snug text-gray-900">{topik}</p>}
+                <p className={`text-xs text-gray-600 ${topik ? "mt-1" : "text-sm font-semibold text-gray-900"}`}>
+                  {sekarang.label ? `${sekarang.label} · ` : ""}Soal no. {sekarang.b.nomor}
+                  {daftar.length > 1 && <span className="ml-1.5 text-gray-500">({idx + 1} dari {daftar.length})</span>}
+                </p>
+              </div>
+              <button type="button" onClick={() => setBuka(false)} aria-label="Tutup" className="shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100">
+                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div ref={isi} className="min-h-0 flex-1 overflow-y-auto p-4">
+              <SoalKartu b={sekarang.b} sembunyikanJudul />
+            </div>
+            {daftar.length > 1 && (
+              <div className="flex items-center justify-between gap-3 border-t border-gray-200 px-4 py-3">
+                <button type="button" className={tombol} disabled={idx === 0} onClick={() => setIdx(idx - 1)}>
+                  Sebelumnya
+                </button>
+                <button type="button" className={tombol} disabled={idx >= daftar.length - 1} onClick={() => setIdx(idx + 1)}>
+                  Berikutnya
+                </button>
+              </div>
+            )}
           </div>
-        ))}
-      </div>
-    </details>
+        )}
+      </dialog>
+    </>
   );
 }
 
@@ -285,7 +340,7 @@ function Baris({ s, dalam, induk, butir }: { s: Simpul; dalam: number; induk?: s
     return (
       <div className={dalam === 0 ? "rounded-xl border border-gray-200 bg-white p-4" : "py-3"}>
         {kepala}
-        {butir && <LihatSoal kelompok={[{ butir: butir.filter((x) => s.nomorSoal.includes(x.nomor)) }]} />}
+        {butir && <LihatSoal topik={s.nama} kelompok={[{ butir: butir.filter((x) => s.nomorSoal.includes(x.nomor)) }]} />}
       </div>
     );
   }
@@ -509,6 +564,7 @@ function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) 
         <p className="text-sm leading-snug text-gray-900">{e.nama}</p>
         <p className="mt-0.5 text-xs text-gray-500">{ket}</p>
         <LihatSoal
+          topik={e.nama}
           kelompok={e.per.map((x) => ({
             label: `${x.label}`,
             butir: (titik.find((t) => t.id === x.id)?.butir ?? []).filter((b) => x.nomorSoal.includes(b.nomor)),
@@ -689,6 +745,11 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
       </div>
 
       <div className="p-5">
+        {/^(?:.*\s)?(SMA|SMK|MA)(?:\s.*)?$/i.test(nama) && (
+          <p className="mb-5 rounded-lg bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900">
+            Nilai di sini dihitung dari poin soal, skala 0 sampai 100. Skor TKA resmi untuk SMA/SMK memakai skala 200 sampai 800 dengan metode IRT, jadi angka ini bukan skor TKA dan tidak bisa dikonversi langsung.
+          </p>
+        )}
         {!p ? (
           <div className="space-y-5">
             <div className={`grid gap-6 ${titik.length > 1 ? "md:grid-cols-2" : ""}`}>
