@@ -104,15 +104,6 @@ function Batang({ s, tinggi = "h-2.5", netral = false }: { s: Simpul; tinggi?: s
 }
 
 /** Satu baris selisih nilai terhadap acuan, dengan arah dan warna. */
-function Selisih({ nilai, acuan, nama }: { nilai: number; acuan: number; nama: string }) {
-  const d = Math.round(nilai) - Math.round(acuan);
-  const teks = d > 0 ? "text-emerald-700" : d < 0 ? "text-amber-700" : "text-gray-700";
-  return (
-    <span className="text-gray-700">
-      <span className={`font-semibold ${teks}`}>{d > 0 ? "▲" : d < 0 ? "▼" : "•"} {d === 0 ? "Sama dengan" : `${Math.abs(d)} angka ${d > 0 ? "di atas" : "di bawah"}`}</span> {nama} ({f(acuan, 0)})
-    </span>
-  );
-}
 
 /** Topik dianggap "salah" bila capaiannya di try out itu di bawah ini. */
 const BATAS_SALAH = 50;
@@ -412,8 +403,11 @@ function RincianTry({ p }: { p: RingkasanPaket }) {
                   <span className="absolute left-0 top-0 tabular-nums">{bi + 1}.</span>
                   {bd.nama}
                 </span>
-                <span className="mt-2 flex items-center gap-2.5 pl-6">
-                  <span className="min-w-0 flex-1">{simpul ? <Batang s={simpul} netral /> : null}</span>
+                <span className={`mt-2 flex items-center gap-2.5 pl-6 ${simpul && (simpul.pembanding !== null || simpul.nasional !== null) ? "mb-7" : ""}`}>
+                  <span className="relative min-w-0 flex-1">
+                    {simpul ? <Batang s={simpul} netral /> : null}
+                    {simpul && <LabelPembanding pem={simpul.pembanding} nas={simpul.nasional} />}
+                  </span>
                   <span className="w-11 shrink-0 text-right text-sm font-semibold tabular-nums text-gray-900">{bd.persen[0] !== null ? `${f(bd.persen[0])}%` : "–"}</span>
                 </span>
                 <svg viewBox="0 0 20 20" className="absolute -right-1 top-0 h-5 w-5 text-gray-500 transition-transform group-open/bd:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -531,6 +525,7 @@ function PerkembanganLengkap({ titik }: { titik: RingkasanPaket[] }) {
                       <th key={i} scope="col" className="sticky top-0 z-10 border-b border-l border-gray-200 bg-white px-1 py-2.5 text-center">
                         <span className="block text-sm font-medium leading-tight text-gray-600">Try Out {i + 1}</span>
                         <span className="block text-sm font-semibold tabular-nums text-gray-900">{f(titik[i].nilai, 0)}</span>
+                        <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-sm font-semibold ${kategoriTka(titik[i].nilai).latar} ${kategoriTka(titik[i].nilai).teks}`}>{kategoriTka(titik[i].nilai).label}</span>
                       </th>
                     ))}
                   </tr>
@@ -666,7 +661,7 @@ function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
 
   return (
     <div>
-      {adaNasional && nasionalPenuh && <p className="text-sm text-gray-500">Garis merah = perkiraan se-Indonesia</p>}
+      {adaNasional && nasionalPenuh && <p className="text-sm text-gray-500">Garis merah = rata-rata se-Indonesia</p>}
       <ul className="mt-3 space-y-4">
         {baris.map((b) => (
           <li key={b.nm}>
@@ -742,23 +737,19 @@ function BagianMapel({ id, nama, titik, ringkasan }: { id: string; nama: string;
               {f(p.skor, p.skor % 1 === 0 ? 0 : 1)} dari {f(p.skorMaks)} soal terjawab benar
             </p>
             {(p.nasionalNilai !== null || p.rataNilai !== null) && (
-              <ul className="mt-3 space-y-1 text-sm">
-                {p.nasionalNilai !== null && <li><Selisih nilai={p.nilai} acuan={p.nasionalNilai} nama="rata-rata se-Indonesia*" /></li>}
-                {p.rataNilai !== null && <li><Selisih nilai={p.nilai} acuan={p.rataNilai} nama={`rata-rata ${p.jumlahPeserta} peserta lain`} /></li>}
-              </ul>
+              <div className="mt-4 pb-7">
+                <div className="relative">
+                  <Batang s={{ persen: Math.round(p.nilai), pembanding: p.rataNilai !== null ? Math.round(p.rataNilai) : null, nasional: p.nasionalNilai !== null ? Math.round(p.nasionalNilai) : null } as Simpul} netral />
+                  <LabelPembanding pem={p.rataNilai} nas={p.nasionalNilai} satuan="" />
+                </div>
+              </div>
             )}
-            {p.nasionalNilai !== null && <p className="mt-1.5 text-sm text-gray-500">*Perkiraan, dari soal portal TKA.</p>}
+            {p.nasionalNilai !== null && <p className="text-sm text-gray-500">*Rata-rata siswa se-Indonesia, dari data portal TKA.</p>}
           </div>
 
           {p.pohon.length > 0 ? (
             <div className="mt-5 border-t border-gray-300 pt-5">
-              <h3 className="text-sm font-semibold text-gray-900">Capaian per bagian materi</h3>
-              <p className="mt-0.5 text-sm text-gray-500">
-                {p.pohon.some((x) => x.pembanding !== null) && "Garis abu-abu = rata-rata peserta lain"}
-                {p.pohon.some((x) => x.pembanding !== null) && p.pohon.some((x) => x.nasional !== null) && ", "}
-                {p.pohon.some((x) => x.nasional !== null) && "garis merah = perkiraan nasional"}
-                {(p.pohon.some((x) => x.pembanding !== null) || p.pohon.some((x) => x.nasional !== null)) && "."}
-              </p>
+              <h3 className="text-sm font-semibold text-gray-900">Persentase benar per bagian materi</h3>
               <div className="mt-3">
                 <RincianTry p={p} />
               </div>
@@ -926,6 +917,37 @@ function LabelGaris({ posisi, children }: { posisi: number; children: React.Reac
   );
 }
 
+/** Tulisan pembanding di bawah batang: bila dua garis berjauhan, masing-masing di bawah garisnya; bila berdekatan, digabung satu baris di tengah. */
+function LabelPembanding({ pem, nas, satuan = "%" }: { pem: number | null; nas: number | null; satuan?: string }) {
+  const a = pem !== null ? Math.round(pem) : null;
+  const b = nas !== null ? Math.round(nas) : null;
+  if (a !== null && b !== null) {
+    if (Math.abs(a - b) >= 45) {
+      return (
+        <>
+          <LabelGaris posisi={a}>Peserta lain {f(a)}{satuan}</LabelGaris>
+          <LabelGaris posisi={b}>Se-Indonesia{satuan === "%" ? "" : "*"} {f(b)}{satuan}</LabelGaris>
+        </>
+      );
+    }
+    return (
+      <span className="absolute left-1/2 top-full mt-2 flex -translate-x-1/2 items-center gap-3 whitespace-nowrap text-sm text-gray-600">
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-3.5 w-[3px] rounded bg-slate-700" />
+          Peserta lain {f(a)}{satuan}
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <span className="h-3.5 w-[3px] rounded bg-red-600" />
+          Se-Indonesia{satuan === "%" ? "" : "*"} {f(b)}{satuan}
+        </span>
+      </span>
+    );
+  }
+  if (a !== null) return <LabelGaris posisi={a}>Peserta lain {f(a)}{satuan}</LabelGaris>;
+  if (b !== null) return <LabelGaris posisi={b}>Se-Indonesia{satuan === "%" ? "" : "*"} {f(b)}{satuan}</LabelGaris>;
+  return null;
+}
+
 /** Bagian yang bisa dibuka-tutup, tertutup secara bawaan. */
 function Akordeon({ judul, ket, children }: { judul: string; ket?: string; children: React.ReactNode }) {
   return (
@@ -1006,7 +1028,7 @@ function IsiRingkasan({ r, titik }: { r: RingkasanMapel; titik: RingkasanPaket[]
                 <LabelGaris posisi={Math.round(r.nasional.nilaiNasional)}>Se-Indonesia {f(Math.round(r.nasional.nilaiNasional))}</LabelGaris>
               </div>
             </div>
-            <p className="text-sm leading-snug text-gray-500">*Perkiraan rata-rata siswa se-Indonesia, dari soal portal TKA.</p>
+            <p className="text-sm leading-snug text-gray-500">*Rata-rata siswa se-Indonesia, dari data portal TKA.</p>
           </div>
         )}
         {!r.peserta && !tampilNasional && (
