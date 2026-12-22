@@ -28,10 +28,12 @@ interface SoalHasil {
   jawaban: unknown;
   kunci: unknown;
   kunci_ditinjau: boolean;
+  kunci_resmi?: boolean;
 }
 interface PaketHasil {
   quiz_id: string;
   judul: string;
+  sumber?: string;
   dikirim: string;
   skor: number | null;
   jumlah_peserta: number;
@@ -88,6 +90,28 @@ function indikatorMentah(pohon: Simpul[]) {
 }
 
 function ringkas(p: PaketHasil, nama: string, kode: string): RingkasanPaket {
+  // Persentase nasional hanya ada untuk soal yang diambil dari portal TKA (bukan Simulasi): untuk paket
+  // Simulasi angka nasional per indikator tidak boleh dipakai sebagai acuan.
+  const dariPortal = !/simulasi/i.test(p.judul);
+  if (!dariPortal) {
+    p = {
+      ...p,
+      soal: p.soal.map((s) =>
+        s.kompetensi
+          ? {
+              ...s,
+              kompetensi: {
+                ...s.kompetensi,
+                elemen: { ...s.kompetensi.elemen, nasional: null },
+                subelemen: { ...s.kompetensi.subelemen, nasional: null },
+                kompetensi: { ...s.kompetensi.kompetensi, nasional: null },
+                indikator: { ...s.kompetensi.indikator, nasional: null },
+              },
+            }
+          : s,
+      ),
+    };
+  }
   const soal: SoalAnalisis[] = p.soal.map((s) => ({ id: s.id, nomor: s.nomor, bobot: s.bobot, kompetensi: s.kompetensi }));
   const skorSaya: SkorAnalisis[] = p.soal.map((s) => ({ attemptId: "saya", questionId: s.id, skor: s.skor }));
   let pohon: Simpul[] = susunPohon(soal, skorSaya, ["saya"]);
@@ -131,6 +155,7 @@ function ringkas(p: PaketHasil, nama: string, kode: string): RingkasanPaket {
     skor,
     skorMaks: bobotTotal,
     jumlahPeserta: p.jumlah_peserta,
+    soalDitinjau: p.soal.filter((s) => s.kunci_ditinjau).length,
     rataNilai,
     nasionalNilai,
     indikator: indikatorMentah(pohon),
@@ -142,6 +167,8 @@ function ringkas(p: PaketHasil, nama: string, kode: string): RingkasanPaket {
       jawaban: s.jawaban,
       kunci: s.kunci,
       ditinjau: s.kunci_ditinjau,
+      kunciResmi: s.kunci_resmi === true,
+      sumber: p.sumber ?? null,
       skor: s.skor,
       bobot: s.bobot,
     })),

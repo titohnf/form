@@ -14,6 +14,8 @@ export interface Butir {
   jawaban: unknown;
   kunci: unknown;
   ditinjau: boolean;
+  kunciResmi?: boolean;
+  sumber?: string | null;
   skor: number;
   bobot: number;
 }
@@ -27,6 +29,8 @@ export interface RingkasanPaket {
   skor: number;
   skorMaks: number;
   jumlahPeserta: number;
+  /** Banyak soal yang kuncinya masih diverifikasi (kunci belum ditampilkan). */
+  soalDitinjau: number;
   rataNilai: number | null;
   /** Perkiraan rata-rata nasional (0–100), null bila datanya tidak tersedia. */
   nasionalNilai: number | null;
@@ -197,7 +201,23 @@ function SoalKartu({ b, sembunyikanJudul }: { b: Butir; sembunyikanJudul?: boole
         <IsiSoal text={b.prompt} />
       </div>
       <div className="mt-3">{isi}</div>
-      {!tampilKunci && <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">Kunci jawaban soal ini sedang ditinjau tutor, jadi belum ditampilkan.</p>}
+      {!tampilKunci && <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">Kunci jawaban soal ini sedang diverifikasi, jadi belum ditampilkan.</p>}
+      {(b.sumber || tampilKunci) && (
+        <dl className="mt-3 space-y-0.5 border-t border-gray-100 pt-3 text-xs text-gray-500">
+          {b.sumber && (
+            <div className="flex gap-1.5">
+              <dt className="shrink-0 font-medium text-gray-600">Sumber soal:</dt>
+              <dd>{b.sumber}</dd>
+            </div>
+          )}
+          {tampilKunci && (
+            <div className="flex gap-1.5">
+              <dt className="shrink-0 font-medium text-gray-600">Kunci jawaban:</dt>
+              <dd>{b.kunciResmi ? "Kunci resmi Pusat Asesmen Pendidikan" : "Disusun dan diperiksa tim Tera"}</dd>
+            </div>
+          )}
+        </dl>
+      )}
     </div>
   );
 }
@@ -368,6 +388,14 @@ function Baris({ s, dalam, induk, butir }: { s: Simpul; dalam: number; induk?: s
   );
 }
 
+/** "8 peserta" atau "7–8 peserta": jumlah pembanding di balik garis rata-rata. */
+function ketPeserta(titik: RingkasanPaket[]) {
+  const n = titik.map((t) => t.jumlahPeserta);
+  const a = Math.min(...n);
+  const b = Math.max(...n);
+  return a === b ? `${a} peserta` : `${a}–${b} peserta`;
+}
+
 function Legenda() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500">
@@ -495,12 +523,12 @@ function TrenMapel({ nama, titik, onPilih, children }: { nama: string; titik: Ri
         </span>
         {adaRata.length > 0 && (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0 w-4 border-t-2 border-dashed border-gray-400" /> rata-rata peserta lain
+            <span className="inline-block h-0 w-4 border-t-2 border-dashed border-gray-400" /> rata-rata peserta lain ({ketPeserta(adaRata)})
           </span>
         )}
         {adaNas.length > 0 && (
           <span className="flex items-center gap-1.5">
-            <span className="inline-block h-0 w-4 border-t-2 border-dotted border-amber-600" /> acuan nasional (perkiraan)
+            <span className="inline-block h-0 w-4 border-t-2 border-dotted border-amber-600" /> acuan nasional (perkiraan, hanya soal dari portal TKA)
           </span>
         )}
       </div>
@@ -683,7 +711,7 @@ function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
   return (
     <div className="border-t border-gray-100 pt-5 md:border-l md:border-t-0 md:pl-6 md:pt-0">
       <p className="text-sm font-semibold text-gray-900">Rata-rata capaian per bidang</p>
-      <p className="mt-0.5 text-xs text-gray-500">Gabungan {titik.length} try out. Garis putus-putus oranye = acuan nasional, garis abu-abu = rata-rata peserta lain.</p>
+      <p className="mt-0.5 text-xs text-gray-500">Gabungan {titik.length} try out. Garis putus-putus oranye = acuan nasional (hanya dari soal portal TKA), garis abu-abu = rata-rata peserta lain.</p>
       <ul className="mt-3 space-y-4">
         {baris.map((b) => (
           <li key={b.nm}>
@@ -748,6 +776,16 @@ function BagianMapel({ id, nama, titik }: { id: string; nama: string; titik: Rin
         {/^(?:.*\s)?(SMA|SMK|MA)(?:\s.*)?$/i.test(nama) && (
           <p className="mb-5 rounded-lg bg-blue-50 px-3 py-2 text-xs leading-relaxed text-blue-900">
             Nilai di sini dihitung dari poin soal, skala 0 sampai 100. Skor TKA resmi untuk SMA/SMK memakai skala 200 sampai 800 dengan metode IRT, jadi angka ini bukan skor TKA dan tidak bisa dikonversi langsung.
+          </p>
+        )}
+        {titik.some((x) => x.soalDitinjau > 0) && (
+          <p className="mb-5 rounded-lg bg-amber-50 px-3 py-2 text-xs leading-relaxed text-amber-900">
+            Catatan: kunci jawaban sebagian soal masih diverifikasi (
+            {titik
+              .filter((x) => x.soalDitinjau > 0)
+              .map((x) => `${label(x.id)}: ${x.soalDitinjau} soal`)
+              .join(", ")}
+            ). Nilai dan daftar bidang yang perlu dilatih dihitung memakai kunci sementara, jadi bisa sedikit bergeser setelah verifikasi selesai.
           </p>
         )}
         {!p ? (
