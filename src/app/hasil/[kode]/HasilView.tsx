@@ -61,6 +61,22 @@ function warna(p: number) {
   return { bar: "bg-emerald-500", teks: "text-emerald-700", latar: "bg-emerald-50", label: "Kuat" };
 }
 
+/** Kategori nilai TKA: 85–100 Istimewa, 70–84 Baik, 55–69 Memadai, 0–54 Kurang (menurut angka yang tampil, dibulatkan). */
+function kategoriTka(nilai: number) {
+  const n = Math.round(nilai);
+  if (n >= 85) return { label: "Istimewa", teks: "text-emerald-700", latar: "bg-emerald-50", berikut: null as null | { label: string; selisih: number } };
+  if (n >= 70) return { label: "Baik", teks: "text-sky-700", latar: "bg-sky-50", berikut: { label: "Istimewa", selisih: 85 - n } };
+  if (n >= 55) return { label: "Memadai", teks: "text-amber-700", latar: "bg-amber-50", berikut: { label: "Baik", selisih: 70 - n } };
+  return { label: "Kurang", teks: "text-rose-700", latar: "bg-rose-50", berikut: { label: "Memadai", selisih: 55 - n } };
+}
+
+const TINGKAT_KALIMAT: Record<string, string> = {
+  Istimewa: "sangat kuat",
+  Baik: "sudah baik",
+  Memadai: "cukup memadai",
+  Kurang: "masih perlu banyak penguatan",
+};
+
 function Cincin({ nilai, ukuran = 112 }: { nilai: number; ukuran?: number }) {
   const r = ukuran / 2 - 9;
   const keliling = 2 * Math.PI * r;
@@ -890,6 +906,11 @@ interface RingkasanMapel {
   nama: string;
   jumlah: number;
   rataNilai: number;
+  /** Nilai tiap try out, urut pengerjaan. */
+  nilaiPer: number[];
+  tanggalPer: string[];
+  /** Perbandingan dengan perkiraan rata-rata nasional, hanya dari try out yang punya data nasional (soal portal TKA). */
+  nasional: { selisih: number; nilaiNasional: number; dari: string; semua: boolean } | null;
   terakhir: number;
   selisih: number | null;
   /** Selisih nilai terakhir siswa terhadap rata-rata peserta lain di try out yang sama; null bila belum ada pembanding. */
@@ -915,7 +936,7 @@ function susunRingkasan(nama: string, namaDepan: string, titik: RingkasanPaket[]
   const { berulang, baru } = hitungLemah(titik);
   const prioritas = (berulang.length > 0 ? berulang : baru).slice(0, 3).map((e) => e.nama);
 
-  const tingkat = rataNilai >= 75 ? "sudah kuat" : rataNilai >= 50 ? "cukup baik" : "masih perlu banyak penguatan";
+  const tingkat = TINGKAT_KALIMAT[kategoriTka(rataNilai).label];
   let kalimat = `${namaDepan} ${tingkat} di try out TKA ${nama} (rata-rata nilai ${f(rataNilai)}).`;
   if (banding) {
     const d = banding.selisih;
@@ -934,6 +955,15 @@ function susunRingkasan(nama: string, namaDepan: string, titik: RingkasanPaket[]
     nama,
     jumlah: titik.length,
     rataNilai,
+    nilaiPer: titik.map((t) => t.nilai),
+    tanggalPer: titik.map((t) => t.tanggal),
+    nasional: (() => {
+      const ada = titik.map((t, idx) => ({ t, idx })).filter((x) => x.t.nasionalNilai !== null);
+      if (ada.length === 0) return null;
+      const siswa = ada.reduce((a, x) => a + x.t.nilai, 0) / ada.length;
+      const nas = ada.reduce((a, x) => a + (x.t.nasionalNilai as number), 0) / ada.length;
+      return { selisih: Math.round(siswa) - Math.round(nas), nilaiNasional: nas, dari: ada.map((x) => `Try Out ${x.idx + 1}`).join(" dan "), semua: ada.length === titik.length };
+    })(),
     terakhir,
     selisih,
     banding,
@@ -944,37 +974,93 @@ function susunRingkasan(nama: string, namaDepan: string, titik: RingkasanPaket[]
   };
 }
 
+/** Grafik kecil nilai tiap try out. */
+function GrafikMini({ nilai, tanggal }: { nilai: number[]; tanggal: string[] }) {
+  const W = 300;
+  const H = 128;
+  const kiri = 28;
+  const kanan = 28;
+  const atas = 26;
+  const bawah = 34;
+  let lo = Math.max(0, Math.min(...nilai) - 8);
+  let hi = Math.min(100, Math.max(...nilai) + 8);
+  if (hi - lo < 20) {
+    const tengah = (hi + lo) / 2;
+    lo = Math.max(0, tengah - 10);
+    hi = Math.min(100, lo + 20);
+  }
+  const x = (i: number) => kiri + ((W - kiri - kanan) * i) / (nilai.length - 1);
+  const y = (v: number) => atas + (H - atas - bawah) * (1 - (v - lo) / (hi - lo));
+  const garis = nilai.map((n, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(n)}`).join(" ");
+  return (
+    <div className="mt-3 border-t border-gray-200/70 pt-2">
+      <svg viewBox={`0 0 ${W} ${H}`} className="mx-auto w-full max-w-sm" role="img" aria-label={`Grafik nilai: ${nilai.map((n) => f(n)).join(", ")}`}>
+        <path d={garis} fill="none" stroke="#2a6ab5" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+        {nilai.map((n, i) => (
+          <g key={i}>
+            <circle cx={x(i)} cy={y(n)} r="5.5" fill="#fff" stroke="#2a6ab5" strokeWidth="3" />
+            <text x={x(i)} y={y(n) - 11} textAnchor="middle" fontSize="14" fontWeight="700" fill="#111827">
+              {f(n)}
+            </text>
+            <text x={x(i)} y={H - 17} textAnchor="middle" fontSize="11" fontWeight="600" fill="#374151">
+              {`Try Out ${i + 1}`}
+            </text>
+            <text x={x(i)} y={H - 4} textAnchor="middle" fontSize="10.5" fill="#9ca3af">
+              {tanggal[i]}
+            </text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
 function KartuRingkasan({ r, i, onRincian }: { r: RingkasanMapel; i: number; onRincian: (i: number) => void }) {
   const kecil = "rounded-full px-2.5 py-1 text-xs font-semibold";
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm" aria-label={`Ringkasan TKA ${r.nama}`}>
-      <div className="flex items-center gap-4">
-        <Cincin nilai={r.rataNilai} ukuran={92} />
-        <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1b4f94]">Try Out TKA</p>
-          <h2 className="text-base font-semibold leading-snug text-gray-900">{r.nama}</h2>
-          <p className="mt-0.5 text-xs text-gray-500">
-            {r.jumlah > 1 ? `Nilai rata-rata ${r.jumlah} try out TKA` : "Nilai try out TKA"}
-            {r.jumlah > 1 && ` · terakhir ${f(r.terakhir)}`}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className={`${kecil} ${warna(r.rataNilai).latar} ${warna(r.rataNilai).teks}`}>{warna(r.rataNilai).label}</span>
-            {r.banding &&
-              (Math.abs(r.banding.selisih) < 2 ? (
-                <span className={`${kecil} bg-gray-100 text-gray-700`}>Sejajar rata-rata peserta lain</span>
-              ) : r.banding.selisih > 0 ? (
-                <span className={`${kecil} bg-emerald-50 text-emerald-700`}>{f(r.banding.selisih)} poin di atas rata-rata peserta lain</span>
-              ) : (
-                <span className={`${kecil} bg-amber-50 text-amber-800`}>{f(-r.banding.selisih)} poin di bawah rata-rata peserta lain</span>
-              ))}
-            {r.selisih !== null && Math.abs(r.selisih) >= 3 && (
-              <span className={`${kecil} ${r.selisih > 0 ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
-                {r.selisih > 0 ? "▲ Naik" : "▼ Turun"} {f(Math.abs(r.selisih))} poin dari try out pertama
-              </span>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-[#1b4f94]">Try Out TKA</p>
+      <h2 className="text-base font-semibold leading-snug text-gray-900">{r.nama}</h2>
+
+      <div className="mt-3 rounded-xl border border-gray-100 bg-gray-50/60 p-4">
+        <div className="flex items-center gap-4">
+          <div className="shrink-0 text-center">
+            <p className={`text-5xl font-bold leading-none ${kategoriTka(r.rataNilai).teks}`}>{f(r.rataNilai)}</p>
+            <p className="mt-1 text-[11px] text-gray-500">dari 100</p>
+          </div>
+          <div className="min-w-0 flex-1">
+            <p className="text-base font-semibold leading-snug text-gray-900">{r.jumlah > 1 ? `Rata-rata ${r.jumlah} try out TKA` : "Nilai try out TKA"}</p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              <span className={`${kecil} ${kategoriTka(r.rataNilai).latar} ${kategoriTka(r.rataNilai).teks}`}>{kategoriTka(r.rataNilai).label}</span>
+            </div>
+            {r.nasional ? (
+              <>
+                <p className="mt-2 text-sm font-medium leading-snug text-gray-900">
+                  {(() => {
+                    const n = r.nasional;
+                    const awal = n.semua ? "" : `Di ${n.dari}, nilainya `;
+                    const isi =
+                      Math.abs(n.selisih) < 2
+                        ? "sama dengan rata-rata siswa se-Indonesia"
+                        : n.selisih > 0
+                          ? `lebih tinggi ${f(n.selisih)} angka dari rata-rata siswa se-Indonesia`
+                          : `lebih rendah ${f(-n.selisih)} angka dari rata-rata siswa se-Indonesia`;
+                    const kalimat = awal + isi;
+                    return kalimat.charAt(0).toUpperCase() + kalimat.slice(1);
+                  })()}
+                </p>
+                <p className="mt-0.5 text-xs text-gray-500">Perkiraan, dari soal portal TKA.</p>
+              </>
+            ) : (
+              <p className="mt-2 text-sm leading-snug text-gray-700">
+                {kategoriTka(r.rataNilai).berikut
+                  ? `${f((kategoriTka(r.rataNilai).berikut as { selisih: number }).selisih)} poin lagi menuju ${(kategoriTka(r.rataNilai).berikut as { label: string }).label}.`
+                  : "Sudah di kategori tertinggi. Tinggal dijaga."}
+              </p>
             )}
-            {r.selisih !== null && Math.abs(r.selisih) < 3 && <span className={`${kecil} bg-gray-100 text-gray-700`}>Nilai stabil</span>}
           </div>
         </div>
+        {r.nilaiPer.length > 1 && <GrafikMini nilai={r.nilaiPer} tanggal={r.tanggalPer} />}
       </div>
 
       <p className="mt-4 text-sm leading-relaxed text-gray-800">{r.kalimat}</p>
@@ -1027,7 +1113,7 @@ const namaPendek = (nm: string) => nm.replace(/\s+(SD|SMP|SMA|SMK|MA)(\s.*)?$/i,
 
 /** Satu kalimat gambaran besar lintas mapel. */
 function kalimatGabungan(namaDepan: string, r: RingkasanMapel[]) {
-  if (r.length === 1) return `${namaDepan} ${r[0].rataNilai >= 75 ? "sudah kuat" : r[0].rataNilai >= 50 ? "cukup baik" : "masih perlu banyak penguatan"} di ${namaPendek(r[0].nama)}.`;
+  if (r.length === 1) return `${namaDepan} ${TINGKAT_KALIMAT[kategoriTka(r[0].rataNilai).label]} di ${namaPendek(r[0].nama)}.`;
   const urut = [...r].sort((a, b) => b.rataNilai - a.rataNilai);
   const atas = urut[0];
   const bawah = urut[urut.length - 1];
