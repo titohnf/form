@@ -79,23 +79,23 @@ const TINGKAT_KALIMAT: Record<string, string> = {
 
 /* ===== Soal, jawaban siswa, dan kunci ===== */
 
-/** Batang capaian: isi menurut warna capaian, garis putus-putus oranye = acuan nasional, garis abu-abu = rata-rata peserta lain. */
-function Batang({ s, tinggi = "h-2.5" }: { s: Simpul; tinggi?: string }) {
+/** Batang capaian: isi menurut warna capaian, garis merah = acuan nasional, garis abu-abu = rata-rata peserta lain. */
+function Batang({ s, tinggi = "h-2.5", netral = false }: { s: Simpul; tinggi?: string; netral?: boolean }) {
   const p = Math.min(100, Math.max(0, s.persen ?? 0));
   return (
     <div className={`relative ${tinggi} rounded-full bg-gray-100`}>
-      <div className={`${tinggi} rounded-full ${warna(p).bar}`} style={{ width: `${p}%` }} />
+      <div className={`${tinggi} rounded-full ${netral ? "bg-[#2a6ab5]" : warna(p).bar}`} style={{ width: `${p}%` }} />
       {s.pembanding !== null && (
         <span
-          className="absolute top-0 h-full w-0.5 -translate-x-1/2 rounded bg-slate-500"
+          className="absolute -top-1 h-[calc(100%+8px)] w-[3px] -translate-x-1/2 rounded bg-slate-700 shadow-[0_0_0_1.5px_#fff]"
           style={{ left: `${Math.min(100, Math.max(0, s.pembanding))}%` }}
           title={`Rata-rata peserta lain ${f(s.pembanding)}%`}
         />
       )}
       {s.nasional !== null && (
         <span
-          className="absolute -top-1 h-[calc(100%+8px)] w-0.5 -translate-x-1/2"
-          style={{ left: `${Math.min(100, Math.max(0, s.nasional))}%`, background: "repeating-linear-gradient(to bottom, #d97706 0 3px, transparent 3px 5px)" }}
+          className="absolute -top-1 h-[calc(100%+8px)] w-[3px] -translate-x-1/2 rounded bg-red-600 shadow-[0_0_0_1.5px_#fff]"
+          style={{ left: `${Math.min(100, Math.max(0, s.nasional))}%` }}
           title={`Nasional ${f(s.nasional)}%`}
         />
       )}
@@ -267,18 +267,18 @@ function SoalKartu({ b, sembunyikanJudul }: { b: Butir; sembunyikanJudul?: boole
       <div className="mt-3">{isi}</div>
       {!tampilKunci && <p className="mt-3 rounded-lg bg-gray-50 px-3 py-2 text-sm text-gray-600">Kunci jawaban soal ini sedang diverifikasi, jadi belum ditampilkan.</p>}
       {(b.sumber || tampilKunci) && (
-        <dl className="mt-3 space-y-0.5 border-t border-gray-100 pt-3 text-sm text-gray-500">
+        <dl className="mt-3 grid grid-cols-[max-content_1fr] gap-x-3 gap-y-1 border-t border-gray-100 pt-3 text-sm text-gray-500">
           {b.sumber && (
-            <div className="flex gap-1.5">
-              <dt className="shrink-0 font-medium text-gray-600">Sumber soal:</dt>
+            <>
+              <dt className="font-medium text-gray-600">Sumber soal</dt>
               <dd>{b.sumber}</dd>
-            </div>
+            </>
           )}
           {tampilKunci && (
-            <div className="flex gap-1.5">
-              <dt className="shrink-0 font-medium text-gray-600">Kunci jawaban:</dt>
+            <>
+              <dt className="font-medium text-gray-600">Kunci jawaban</dt>
               <dd>{b.kunciResmi ? "Kunci resmi Pusat Asesmen Pendidikan" : "Disusun dan diperiksa tim Tera"}</dd>
-            </div>
+            </>
           )}
         </dl>
       )}
@@ -320,21 +320,6 @@ function susunRincian(titik: RingkasanPaket[]): BidangRinci[] {
     }
   });
   return [...peta.values()];
-}
-
-/** Perubahan antara dua try out terakhir yang menguji topik ini, dalam kata. Kosong bila hanya satu try out atau nilainya tetap. */
-function Perubahan({ nilai, kelas = "text-sm" }: { nilai: (number | null)[]; kelas?: string }) {
-  const ada = nilai.map((v, i) => ({ v, i })).filter((x): x is { v: number; i: number } => x.v !== null);
-  if (ada.length < 2) return null;
-  const akhir = ada[ada.length - 1];
-  const awal = ada[ada.length - 2];
-  const r = Math.round(akhir.v) - Math.round(awal.v);
-  if (r === 0) return null;
-  return (
-    <p className={`${kelas} font-semibold ${r > 0 ? "text-emerald-700" : "text-rose-700"}`}>
-      {r > 0 ? "▲ Naik" : "▼ Turun"} {Math.abs(r)} poin dari Try Out {awal.i + 1}
-    </p>
-  );
 }
 
 /** Pop up soal satu topik pada satu try out: deretan nomor soal, kartu soal, dan tombol sebelumnya/berikutnya. */
@@ -411,104 +396,62 @@ function PopupSoal({ judul, butir, onTutup }: { judul: string; butir: Butir[]; o
 
 const TITIK_KATEGORI: Record<string, string> = { Istimewa: "bg-emerald-500", Baik: "bg-sky-500", Memadai: "bg-amber-500", Kurang: "bg-rose-500" };
 
-/** Rincian per bidang dan topik; tiap try out satu baris yang bisa diketuk untuk melihat soal, jawaban anak, dan kunci. */
-function RincianTopik({ titik }: { titik: RingkasanPaket[] }) {
-  const bidang = susunRincian(titik);
+/** Rincian satu try out: bidang (diketuk untuk membuka topiknya), tiap topik satu baris yang membuka soal, jawaban anak, dan kunci. */
+function RincianTry({ p }: { p: RingkasanPaket }) {
+  const bidang = susunRincian([p]);
   const [pilih, setPilih] = useState<{ judul: string; butir: Butir[] } | null>(null);
-  // Topik "perlu dilatih": hasil try out terakhir yang menguji topik itu masih di kategori Kurang (di bawah 55).
-  const perluLatih = (tp: TopikRinci) => {
-    const terakhir = [...tp.per].reverse().find((x) => x !== null);
-    return !!terakhir && Math.round(terakhir.persen) < 55;
-  };
-  const jumlahLatih = bidang.reduce((a, bd) => a + bd.topik.filter(perluLatih).length, 0);
-  const jumlahSemua = bidang.reduce((a, bd) => a + bd.topik.length, 0);
-  const [tampil, setTampil] = useState<"latih" | "semua">(jumlahLatih > 0 ? "latih" : "semua");
-  const pilihan = [
-    { id: "latih" as const, nama: "Perlu dilatih", jumlah: jumlahLatih },
-    { id: "semua" as const, nama: "Semua topik", jumlah: jumlahSemua },
-  ];
   return (
     <div>
-      <div role="tablist" aria-label="Tampilkan topik" className="flex flex-wrap gap-1.5">
-        {pilihan.map((t) => {
-          const on = tampil === t.id;
-          return (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={on}
-              onClick={() => setTampil(t.id)}
-              className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                on ? "border-[#1b4f94] bg-[#1b4f94] text-white" : "border-gray-300 bg-white text-gray-700 hover:border-[#2a6ab5]"
-              }`}
-            >
-              {t.nama}
-              <span className={`ml-1 rounded-full px-1.5 py-0.5 text-sm ${on ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>{t.jumlah}</span>
-            </button>
-          );
-        })}
-      </div>
-      {tampil === "latih" && jumlahLatih === 0 && (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada topik di kategori Kurang. Pilih &ldquo;Semua topik&rdquo; untuk melihat seluruhnya.</p>
-      )}
-      <div className="mt-3 divide-y divide-gray-300 border-t border-gray-300">
+      <div className="divide-y divide-gray-300 border-y border-gray-300">
         {bidang.map((bd, bi) => {
-          const daftar = bd.topik.map((tp, ti) => ({ tp, ti })).filter(({ tp }) => tampil === "semua" || perluLatih(tp));
-          if (daftar.length === 0) return null;
+          const simpul = p.pohon.find((x) => x.nama === bd.nama);
           return (
-            <details key={bd.nama} open className="group py-4">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-3 [&::-webkit-details-marker]:hidden">
-                <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-gray-900">
-                    {bi + 1}. {bd.nama}
-                  </span>
-                  <span className="mt-0.5 block text-sm text-gray-500">
-                    {bd.persen.map((v, i) => (v !== null ? `Try Out ${i + 1}: ${f(v)}%` : null)).filter(Boolean).join(" · ")}
-                  </span>
-                  <Perubahan nilai={bd.persen} kelas="mt-0.5 text-sm" />
+            <details key={bd.nama} className="group/bd py-4">
+              <summary className="relative block cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                <span className="relative block pl-6 pr-8 text-sm font-semibold text-gray-900">
+                  <span className="absolute left-0 top-0 tabular-nums">{bi + 1}.</span>
+                  {bd.nama}
                 </span>
-                <svg viewBox="0 0 20 20" className="mt-0.5 h-5 w-5 shrink-0 text-gray-500 transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <span className="mt-2 flex items-center gap-2.5 pl-6">
+                  <span className="min-w-0 flex-1">{simpul ? <Batang s={simpul} netral /> : null}</span>
+                  <span className="w-11 shrink-0 text-right text-sm font-semibold tabular-nums text-gray-900">{bd.persen[0] !== null ? `${f(bd.persen[0])}%` : "–"}</span>
+                </span>
+                <svg viewBox="0 0 20 20" className="absolute -right-1 top-0 h-5 w-5 text-gray-500 transition-transform group-open/bd:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                   <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </summary>
               <ul className="mt-4 space-y-5">
-                {daftar.map(({ tp, ti }) => (
-                  <li key={tp.nama}>
-                    <p className="text-sm leading-snug text-gray-900">
-                      <span className="mr-1.5 tabular-nums text-gray-400">
-                        {bi + 1}.{ti + 1}
-                      </span>
-                      {tp.nama}
-                    </p>
-                    <Perubahan nilai={tp.per.map((x) => (x ? x.persen : null))} kelas="mt-1 text-sm" />
-                    <ul className="mt-2 divide-y divide-gray-200 overflow-hidden rounded-xl border border-gray-300">
-                      {tp.per.map((x, i) =>
-                        x && x.butir.length > 0 ? (
-                          <li key={i}>
-                            <button
-                              type="button"
-                              onClick={() => setPilih({ judul: `${bi + 1}.${ti + 1} ${tp.nama} · Try Out ${i + 1}`, butir: x.butir })}
-                              aria-haspopup="dialog"
-                              className="flex min-h-12 w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-gray-50"
-                            >
-                              <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${TITIK_KATEGORI[kategoriTka(x.persen).label]}`} aria-hidden="true" />
-                              <span className="min-w-0 flex-1 text-sm text-gray-900">
-                                <span className="font-semibold">Try Out {i + 1}</span>
-                                <span className="text-gray-600">
-                                  {" · "}
-                                  {x.benar === 0 && x.persen > 0 ? "benar sebagian" : `${x.benar} dari ${x.total} soal benar`}
-                                  {x.total >= 3 && ` (${f(x.persen)}%)`}
-                                </span>
-                              </span>
-                              <span className="shrink-0 text-sm font-medium text-[#1b4f94]">Lihat soal ›</span>
-                            </button>
-                          </li>
-                        ) : null,
+                {bd.topik.map((tp, ti) => {
+                  const x = tp.per[0];
+                  // Lebar kolom angka mengikuti jumlah digit terpanjang di bidang ini (mis. "2.10"), ditambah jarak ke deskripsi.
+                  const kolomNo = `${(`${bi + 1}${bd.topik.length}`).length * 0.55 + 0.25 + 0.75}rem`;
+                  return (
+                    <li key={tp.nama} className="pl-6">
+                      <p className="relative text-sm leading-snug text-gray-900" style={{ paddingLeft: kolomNo }}>
+                        <span className="absolute left-0 top-0 font-semibold tabular-nums text-gray-700">
+                          {bi + 1}.{ti + 1}
+                        </span>
+                        {tp.nama}
+                      </p>
+                      {x && x.butir.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPilih({ judul: `${bi + 1}.${ti + 1} ${tp.nama}`, butir: x.butir })}
+                          aria-haspopup="dialog"
+                          className="mt-2 flex min-h-12 items-center gap-3 rounded-xl border border-gray-300 px-3 py-2.5 text-left hover:bg-gray-50"
+                          style={{ marginLeft: kolomNo, width: `calc(100% - ${kolomNo})` }}
+                        >
+                          <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${TITIK_KATEGORI[kategoriTka(x.persen).label]}`} aria-hidden="true" />
+                          <span className="min-w-0 flex-1 text-sm text-gray-900">
+                            {x.benar === 0 && x.persen > 0 ? "Benar sebagian" : `${x.benar} dari ${x.total} soal benar`}
+                            {x.total >= 3 && <span className="text-gray-600"> ({f(x.persen)}%)</span>}
+                          </span>
+                          <span className="shrink-0 text-sm font-medium text-[#1b4f94]">Cek soal ›</span>
+                        </button>
                       )}
-                    </ul>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </details>
           );
@@ -519,102 +462,178 @@ function RincianTopik({ titik }: { titik: RingkasanPaket[] }) {
   );
 }
 
-function PanelLemah({ titik }: { titik: RingkasanPaket[]; onPilih: (id: string) => void }) {
+/** Perubahan antara dua try out terakhir yang menguji topik, dalam kata; kosong bila belum ada dua titik atau nilainya tetap. */
+function kataPerubahan(nilai: (number | null)[]) {
+  const ada = nilai.filter((v): v is number => v !== null);
+  if (ada.length < 2) return null;
+  const r = Math.round(ada[ada.length - 1]) - Math.round(ada[ada.length - 2]);
+  if (r === 0) return null;
+  return { naik: r > 0, teks: `${r > 0 ? "▲ Naik" : "▼ Turun"} ${Math.abs(r)} poin` };
+}
+
+/** Tombol dan lembar layar penuh: perkembangan tiap topik di semua try out sekaligus, satu kolom per try out. */
+function PerkembanganLengkap({ titik }: { titik: RingkasanPaket[] }) {
+  const bidang = susunRincian(titik);
+  const [buka, setBuka] = useState(false);
+  const [pilih, setPilih] = useState<{ judul: string; butir: Butir[] } | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const d = dialog.current;
+    if (!d) return;
+    if (buka && !d.open) d.showModal();
+    if (!buka && d.open) d.close();
+  }, [buka]);
+  const kolom = titik.map((_, i) => i);
+  const lebarMin = 190 + titik.length * 76;
+  const Perubahan = ({ nilai }: { nilai: (number | null)[] }) => {
+    const k = kataPerubahan(nilai);
+    return k ? <span className={`mt-0.5 block text-sm font-semibold ${k.naik ? "text-emerald-700" : "text-rose-700"}`}>{k.teks}</span> : null;
+  };
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setBuka(true)}
+        className="mt-4 w-full rounded-xl border border-[#1b4f94] px-4 py-2.5 text-sm font-semibold text-[#1b4f94] hover:bg-blue-50"
+      >
+        Lihat perkembangan lengkap per topik
+      </button>
+      <dialog
+        ref={dialog}
+        onClose={() => setBuka(false)}
+        onClick={(e) => {
+          if (e.target === dialog.current) setBuka(false);
+        }}
+        aria-label="Perkembangan per topik"
+        className="m-auto h-[100dvh] w-full max-w-3xl overflow-hidden rounded-none bg-white p-0 shadow-2xl backdrop:bg-black/50 sm:h-auto sm:max-h-[90vh] sm:rounded-2xl"
+      >
+        {buka && (
+          <div className="flex h-full max-h-[100dvh] flex-col sm:max-h-[90vh]">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-200 px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-gray-900">Perkembangan per topik</p>
+                <p className="mt-0.5 text-sm text-gray-600">Ketuk sebuah persentase untuk melihat soal dan jawabannya.</p>
+              </div>
+              <button type="button" onClick={() => setBuka(false)} aria-label="Tutup" className="shrink-0 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100">
+                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                  <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
+                </svg>
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-auto">
+              <table className="w-full table-fixed border-separate border-spacing-0 text-left" style={{ minWidth: lebarMin }}>
+                <thead>
+                  <tr>
+                    <th scope="col" className="sticky top-0 z-10 w-[46%] border-b border-gray-300 bg-white px-3 py-2.5 text-sm font-medium text-gray-600">
+                      Topik
+                    </th>
+                    {kolom.map((i) => (
+                      <th key={i} scope="col" className="sticky top-0 z-10 border-b border-l border-gray-200 bg-white px-1 py-2.5 text-center">
+                        <span className="block text-sm font-medium leading-tight text-gray-600">Try Out {i + 1}</span>
+                        <span className="block text-sm font-semibold tabular-nums text-gray-900">{f(titik[i].nilai, 0)}</span>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                {bidang.map((bd, bi) => (
+                  <tbody key={bd.nama}>
+                    <tr className="bg-gray-50">
+                      <th scope="row" className="border-b border-gray-200 bg-gray-50 px-3 py-2.5 text-sm font-semibold leading-snug text-gray-900">
+                        {bi + 1}. {bd.nama}
+                        <Perubahan nilai={bd.persen} />
+                      </th>
+                      {kolom.map((i) => (
+                        <td key={i} className="border-b border-l border-gray-200 bg-gray-50 px-1 py-2.5 text-center text-sm font-semibold tabular-nums text-gray-900">
+                          {bd.persen[i] !== null ? `${f(bd.persen[i] as number)}%` : "–"}
+                        </td>
+                      ))}
+                    </tr>
+                    {bd.topik.map((tp, ti) => (
+                      <tr key={tp.nama}>
+                        <th scope="row" className="border-b border-gray-200 px-3 py-2.5 text-sm font-normal leading-snug text-gray-800">
+                          <span className="mr-2 font-semibold tabular-nums text-gray-700">
+                            {bi + 1}.{ti + 1}
+                          </span>
+                          {tp.nama}
+                          <Perubahan nilai={tp.per.map((x) => (x ? x.persen : null))} />
+                        </th>
+                        {kolom.map((i) => {
+                          const x = tp.per[i];
+                          if (!x || x.butir.length === 0)
+                            return (
+                              <td key={i} className="border-b border-l border-gray-200 px-1 py-2.5 text-center text-sm text-gray-400" aria-label="Tidak diuji">
+                                –
+                              </td>
+                            );
+                          return (
+                            <td key={i} className={`border-b border-l border-gray-200 p-0 ${kategoriTka(x.persen).latar}`}>
+                              <button
+                                type="button"
+                                aria-haspopup="dialog"
+                                aria-label={`Cek soal: ${bi + 1}.${ti + 1} ${tp.nama}, Try Out ${i + 1}, ${f(x.persen)} persen, kategori ${kategoriTka(x.persen).label}`}
+                                onClick={() => setPilih({ judul: `${bi + 1}.${ti + 1} ${tp.nama} · Try Out ${i + 1}`, butir: x.butir })}
+                                className="block min-h-14 w-full px-1 py-2 text-center hover:brightness-95"
+                              >
+                                <span className="block text-sm font-semibold tabular-nums text-gray-900">{f(x.persen)}%</span>
+                                <span className="block text-sm tabular-nums text-gray-600">
+                                  {x.benar}/{x.total}
+                                </span>
+                              </button>
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                ))}
+              </table>
+              <ul className="flex flex-wrap items-center gap-x-4 gap-y-1 px-3 py-4 text-sm text-gray-600">
+                {[
+                  ["bg-emerald-200", "85–100, Istimewa"],
+                  ["bg-sky-200", "70–84, Baik"],
+                  ["bg-amber-200", "55–69, Memadai"],
+                  ["bg-rose-200", "0–54, Kurang"],
+                ].map(([warnaKotak, teks]) => (
+                  <li key={teks} className="flex items-center gap-1.5">
+                    <span className={`h-3 w-3 rounded-sm ${warnaKotak}`} />
+                    {teks}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {pilih && <PopupSoal key={pilih.judul} judul={pilih.judul} butir={pilih.butir} onTutup={() => setPilih(null)} />}
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}
+
+function PanelLemah({ titik }: { titik: RingkasanPaket[] }) {
   const { berulang, baru } = hitungLemah(titik);
   const satu = titik.length === 1;
-  const [tab, setTab] = useState<"latih" | "pantau">("latih");
-
-  const Butir = ({ e, warnaTitik, ket }: { e: TitikLemah; warnaTitik: string; ket: string }) => (
-    <li className="flex gap-2.5">
-      <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${warnaTitik}`} />
-      <div className="min-w-0 flex-1">
-        <p className="text-sm leading-snug text-gray-900">{e.nama}</p>
-        <p className="mt-0.5 text-sm text-gray-500">{ket}</p>
-      </div>
-    </li>
-  );
-
-  // Satu try out saja: tidak ada pembanding antar try out, cukup satu daftar.
-  if (satu) {
-    return (
-      <div className="min-w-0">
-        <p className="text-sm font-semibold text-gray-900">Perlu dilatih lagi</p>
-        <p className="mt-0.5 text-sm text-gray-500">Topik yang jawabannya salah di try out ini.</p>
-        {baru.length > 0 ? (
-          <ul className="mt-3 space-y-5">
-            {baru.slice(0, 5).map((e) => (
-              <Butir key={e.nama} e={e} warnaTitik="bg-rose-500" ket="Salah di Try Out 1" />
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada topik yang salah.</p>
-        )}
-      </div>
-    );
-  }
-
-  const daftarTab = [
-    { id: "latih" as const, nama: "Perlu dilatih lagi", jumlah: berulang.length },
-    { id: "pantau" as const, nama: "Perlu dipantau", jumlah: baru.length },
-  ];
-
+  const daftar = satu ? baru : berulang;
   return (
     <div className="min-w-0">
-      <div role="tablist" aria-label="Titik lemah" className="flex flex-wrap gap-1.5">
-        {daftarTab.map((t) => {
-          const on = tab === t.id;
-          return (
-            <button
-              key={t.id}
-              role="tab"
-              type="button"
-              aria-selected={on}
-              onClick={() => setTab(t.id)}
-              className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                on ? "border-[#1b4f94] bg-[#1b4f94] text-white" : "border-gray-300 bg-white text-gray-700 hover:border-[#2a6ab5]"
-              }`}
-            >
-              {t.nama}
-              <span className={`ml-1 rounded-full px-1.5 py-0.5 text-sm ${on ? "bg-white/20 text-white" : "bg-gray-100 text-gray-600"}`}>{t.jumlah}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {tab === "latih" ? (
-        <>
-          <p className="mt-3 text-sm text-gray-500">Topik yang salah di setiap try out yang menguji.</p>
-          {berulang.length > 0 ? (
-            <ul className="mt-3 space-y-5">
-              {berulang.slice(0, 5).map((e) => (
-                <Butir key={e.nama} e={e} warnaTitik="bg-rose-500" ket={`Salah di ${gabungLabel(e.per.map((x) => x.label))}`} />
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada topik yang salah di semua try out. Bagus!</p>
-          )}
-        </>
+      <p className="text-sm text-gray-500">
+        {satu ? "Topik yang jawabannya salah di try out ini." : "Topik yang salah di setiap try out yang menguji."}
+      </p>
+      {daftar.length > 0 ? (
+        <ul className="mt-3 space-y-5">
+          {daftar.slice(0, 5).map((e) => (
+            <li key={e.nama} className="flex gap-2.5">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-500" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm leading-snug text-gray-900">{e.nama}</p>
+                <p className="mt-0.5 text-sm text-gray-500">{satu ? "Salah di Try Out 1" : `Salah di ${gabungLabel(e.per.map((x) => x.label))}`}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       ) : (
-        <>
-          <p className="mt-3 text-sm text-gray-500">Baru salah di Try Out {titik.length}, belum teruji ulang atau sebelumnya masih benar.</p>
-          {baru.length > 0 ? (
-            <ul className="mt-3 space-y-5">
-              {baru.slice(0, 5).map((e) => {
-                const sebelum = e.per.filter((x) => x.label !== `Try Out ${titik.length}` && x.persen >= BATAS_SALAH);
-                return (
-                  <Butir
-                    key={e.nama}
-                    e={e}
-                    warnaTitik="bg-amber-400"
-                    ket={sebelum.length > 0 ? `Benar di ${gabungLabel(sebelum.map((x) => x.label))}, salah di Try Out ${titik.length}` : `Salah di Try Out ${titik.length}`}
-                  />
-                );
-              })}
-            </ul>
-          ) : (
-            <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Tidak ada yang perlu dipantau.</p>
-          )}
-        </>
+        <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          {satu ? "Tidak ada topik yang salah." : "Tidak ada topik yang salah di semua try out. Bagus!"}
+        </p>
       )}
     </div>
   );
@@ -647,19 +666,19 @@ function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
 
   return (
     <div>
-      <p className="text-sm font-semibold text-gray-900">Rata-rata capaian per bagian materi</p>
-      <p className="mt-0.5 text-sm text-gray-500">
-        Gabungan {titik.length} try out. Garis abu-abu = rata-rata peserta lain{adaNasional && nasionalPenuh ? ", garis oranye = perkiraan nasional" : ""}.
-      </p>
+      {adaNasional && nasionalPenuh && <p className="text-sm text-gray-500">Garis merah = perkiraan se-Indonesia</p>}
       <ul className="mt-3 space-y-4">
         {baris.map((b) => (
           <li key={b.nm}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="text-sm font-medium text-gray-900">{b.nm}</span>
-              <span className={`shrink-0 text-sm font-semibold ${warna(b.rata).teks}`}>{f(b.rata)}%</span>
+              <span className="min-w-0 text-sm font-medium text-gray-900">{b.nm} <span className="font-normal text-gray-500">· {b.soal} soal</span></span>
+              <span className="shrink-0 text-sm font-semibold text-gray-900">{f(b.rata)}%</span>
             </div>
-            <div className="mt-1.5">
-              <Batang s={{ persen: b.rata, nasional: b.nas, pembanding: b.pem } as Simpul} />
+            <div className={`mt-1.5 ${b.pem !== null ? "pb-7" : ""}`}>
+              <div className="relative">
+                <Batang s={{ persen: b.rata, nasional: b.nas, pembanding: b.pem } as Simpul} netral />
+                {b.pem !== null && <LabelGaris posisi={b.pem}>Peserta lain {f(b.pem)}%</LabelGaris>}
+              </div>
             </div>
           </li>
         ))}
@@ -669,14 +688,10 @@ function BidangRata({ titik }: { titik: RingkasanPaket[] }) {
 }
 
 /** Satu kartu per mapel, dengan tab: Ringkasan (grafik + titik lemah) lalu satu tab per try out. */
-function BagianMapel({ id, nama, titik, ringkasan, namaDepan }: { id: string; nama: string; titik: RingkasanPaket[]; ringkasan: RingkasanMapel; namaDepan: string }) {
+function BagianMapel({ id, nama, titik, ringkasan }: { id: string; nama: string; titik: RingkasanPaket[]; ringkasan: RingkasanMapel }) {
   const [tab, setTab] = useState<string>("ringkasan");
   const p = titik.find((x) => x.id === tab);
   const label = (pid: string) => `Try Out ${titik.findIndex((x) => x.id === pid) + 1}`;
-  const buka = (t: string) => {
-    setTab(t);
-    document.getElementById(`mapel-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
   const semuaTab = [{ id: "ringkasan", nama: "Ringkasan" }, ...titik.map((x) => ({ id: x.id, nama: label(x.id) }))];
 
   return (
@@ -707,7 +722,7 @@ function BagianMapel({ id, nama, titik, ringkasan, namaDepan }: { id: string; na
 
       <div className="p-4 sm:p-5">
         {!p ? (
-          <IsiRingkasan r={ringkasan} namaDepan={namaDepan} titik={titik} onPilih={buka} />
+          <IsiRingkasan r={ringkasan} titik={titik} />
         ) : (
           <div>
           <div>
@@ -741,22 +756,12 @@ function BagianMapel({ id, nama, titik, ringkasan, namaDepan }: { id: string; na
               <p className="mt-0.5 text-sm text-gray-500">
                 {p.pohon.some((x) => x.pembanding !== null) && "Garis abu-abu = rata-rata peserta lain"}
                 {p.pohon.some((x) => x.pembanding !== null) && p.pohon.some((x) => x.nasional !== null) && ", "}
-                {p.pohon.some((x) => x.nasional !== null) && "garis oranye = perkiraan nasional"}
+                {p.pohon.some((x) => x.nasional !== null) && "garis merah = perkiraan nasional"}
                 {(p.pohon.some((x) => x.pembanding !== null) || p.pohon.some((x) => x.nasional !== null)) && "."}
               </p>
-              <ul className="mt-3 space-y-4">
-                {p.pohon.map((x) => (
-                  <li key={x.kunci}>
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="text-sm font-medium text-gray-900">{x.nama}</span>
-                      <span className={`shrink-0 text-sm font-semibold ${warna(x.persen ?? 0).teks}`}>{f(x.persen ?? 0)}%</span>
-                    </div>
-                    <div className="mt-1.5">
-                      <Batang s={x} />
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3">
+                <RincianTry p={p} />
+              </div>
               {p.jumlahBerpeta < p.jumlahSoal && (
                 <p className="mt-3 text-sm text-gray-500">
                   {p.jumlahBerpeta} dari {p.jumlahSoal} soal terhitung di rincian ini. Sisanya tetap masuk ke nilai.
@@ -911,31 +916,13 @@ function GrafikMini({ nilai, tanggal }: { nilai: number[]; tanggal: string[] }) 
 }
 
 /** Satu perbandingan yang berdiri sendiri: nilai siswa dan nilai pembanding dalam dua batang, dengan kesimpulan satu baris. */
-function GrupBanding({ judul, namaDepan, siswa, label, pembanding, selisih }: { judul: string; namaDepan: string; siswa: number; label: string; pembanding: number; selisih: number }) {
-  const sama = Math.abs(selisih) < 2;
-  const maks = Math.max(siswa, Math.round(pembanding), 1);
-  const baris = [
-    { nama: namaDepan, nilai: siswa, warna: "bg-[#2a6ab5]" },
-    { nama: label, nilai: Math.round(pembanding), warna: "bg-gray-400" },
-  ];
+/** Tulisan di bawah sebuah garis pembanding pada batang; menempel ke tepi bila garisnya dekat ujung supaya tidak terpotong. */
+function LabelGaris({ posisi, children }: { posisi: number; children: React.ReactNode }) {
+  const p = Math.min(100, Math.max(0, posisi));
   return (
-    <div className="border-gray-200 [&:not(:first-child)]:border-t [&:not(:first-child)]:pt-4">
-      <p className="text-sm font-semibold text-gray-800">{judul}</p>
-      <p className={`text-sm font-semibold ${sama ? "text-gray-600" : selisih > 0 ? "text-emerald-700" : "text-amber-700"}`}>
-        {sama ? "Sama dengan rata-rata" : selisih > 0 ? `▲ ${f(selisih)} angka di atas rata-rata` : `▼ ${f(-selisih)} angka di bawah rata-rata`}
-      </p>
-      <div className="mt-2 space-y-1.5">
-        {baris.map((x) => (
-          <div key={x.nama} className="flex items-center gap-2 text-sm">
-            <span className="w-24 shrink-0 truncate text-gray-600">{x.nama}</span>
-            <div className="h-3 flex-1 rounded-full bg-gray-100">
-              <div className={`h-3 rounded-full ${x.warna}`} style={{ width: `${(x.nilai / maks) * 100}%` }} />
-            </div>
-            <span className="w-7 shrink-0 text-right font-semibold text-gray-900">{f(x.nilai)}</span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <span className="absolute top-full mt-2 whitespace-nowrap text-sm text-gray-600" style={{ left: `${p}%`, transform: `translateX(${p > 75 ? "-100%" : p < 25 ? "0%" : "-50%"})` }}>
+      {children}
+    </span>
   );
 }
 
@@ -957,9 +944,13 @@ function Akordeon({ judul, ket, children }: { judul: string; ket?: string; child
   );
 }
 
-function IsiRingkasan({ r, namaDepan, titik, onPilih }: { r: RingkasanMapel; namaDepan: string; titik: RingkasanPaket[]; onPilih: (id: string) => void }) {
+function IsiRingkasan({ r, titik }: { r: RingkasanMapel; titik: RingkasanPaket[] }) {
+  const totalSoal = titik.reduce((a, t) => a + t.pohon.reduce((b, e) => b + e.jumlahSoal, 0), 0);
   const kecil = "rounded-full px-2.5 py-1 text-sm font-semibold";
-  const jumlahLemah = hitungLemah(titik).berulang.length;
+  // Pembanding se-Indonesia hanya dipakai di ringkasan bila berlaku untuk semua try out; kalau sebagian, ada di tab try out terkait.
+  const tampilNasional = !!r.nasional && r.nasional.semua;
+  const lemah = hitungLemah(titik);
+  const jumlahLemah = (titik.length === 1 ? lemah.baru : lemah.berulang).length;
   return (
     <div>
       <p className="text-base leading-relaxed text-gray-900">{r.kalimat}</p>
@@ -992,7 +983,33 @@ function IsiRingkasan({ r, namaDepan, titik, onPilih }: { r: RingkasanMapel; nam
             </p>
           </>
         )}
-        {!r.peserta && !r.nasional && (
+        {r.peserta && (
+          <div className="mt-4 pb-7">
+            <div className="relative">
+              <Batang s={{ persen: Math.round(r.rataNilai), pembanding: Math.round(r.peserta.nilai), nasional: null } as Simpul} netral />
+              <LabelGaris posisi={Math.round(r.peserta.nilai)}>Peserta lain {f(Math.round(r.peserta.nilai))}</LabelGaris>
+            </div>
+            {!r.peserta.semua && (
+              <p className="mt-3 text-sm leading-snug text-gray-500">Pembanding peserta lain hanya dari {r.peserta.dari} (nilai {r.peserta.dari}: {f(r.peserta.siswa)}).</p>
+            )}
+          </div>
+        )}
+        {tampilNasional && r.nasional && (
+          <div className="border-t border-gray-300 pt-4">
+            <div className="flex items-baseline justify-between gap-4">
+              <p className="min-w-0 text-sm font-semibold text-gray-900">Dibanding siswa se-Indonesia*</p>
+              <span className="shrink-0 text-sm font-semibold text-gray-900">{f(r.nasional.siswa)}</span>
+            </div>
+            <div className="mt-3 pb-7 pt-1">
+              <div className="relative">
+                <Batang s={{ persen: r.nasional.siswa, pembanding: null, nasional: Math.round(r.nasional.nilaiNasional) } as Simpul} netral />
+                <LabelGaris posisi={Math.round(r.nasional.nilaiNasional)}>Se-Indonesia {f(Math.round(r.nasional.nilaiNasional))}</LabelGaris>
+              </div>
+            </div>
+            <p className="text-sm leading-snug text-gray-500">*Perkiraan rata-rata siswa se-Indonesia, dari soal portal TKA.</p>
+          </div>
+        )}
+        {!r.peserta && !tampilNasional && (
           <p className="mt-4 text-sm text-gray-700">
             {kategoriTka(r.rataNilai).berikut
               ? `${f((kategoriTka(r.rataNilai).berikut as { selisih: number }).selisih)} poin lagi menuju ${(kategoriTka(r.rataNilai).berikut as { label: string }).label}.`
@@ -1002,71 +1019,16 @@ function IsiRingkasan({ r, namaDepan, titik, onPilih }: { r: RingkasanMapel; nam
       </div>
 
       <div className="mt-5 divide-y divide-gray-300 border-y border-gray-300">
-        {(r.peserta || r.nasional || titik.length > 1) && (
-          <Akordeon judul="Capaian dan perbandingan">
-            {(r.peserta || r.nasional) && (
-              <div className="space-y-4">
-                <p className="text-sm font-semibold text-gray-900">Nilai keseluruhan</p>
-                {r.peserta && (
-                  <GrupBanding
-                    judul={`Dibanding peserta try out lain${r.peserta.semua ? ` (${r.jumlah > 1 ? `${r.jumlah} try out` : "try out ini"})` : ` (${r.peserta.dari})`}`}
-                    namaDepan={namaDepan}
-                    siswa={r.peserta.siswa}
-                    label="Peserta lain"
-                    pembanding={r.peserta.nilai}
-                    selisih={r.peserta.selisih}
-                  />
-                )}
-                {r.nasional && (
-                  <GrupBanding
-                    judul={`Dibanding siswa se-Indonesia* (${r.nasional.semua ? (r.jumlah > 1 ? `${r.jumlah} try out` : "try out ini") : r.nasional.dari})`}
-                    namaDepan={namaDepan}
-                    siswa={r.nasional.siswa}
-                    label="Se-Indonesia"
-                    pembanding={r.nasional.nilaiNasional}
-                    selisih={r.nasional.selisih}
-                  />
-                )}
-                {r.nasional && (
-                  <p className="text-sm leading-snug text-gray-500">
-                    *Perkiraan rata-rata siswa se-Indonesia, dari soal portal TKA{r.nasional.semua ? "" : `, hanya ${r.nasional.dari}`}.
-                  </p>
-                )}
-              </div>
-            )}
-            {titik.length > 1 && (
-              <div className={r.peserta || r.nasional ? "mt-5 border-t border-gray-300 pt-5" : ""}>
-                <BidangRata titik={titik} />
-              </div>
-            )}
+        {titik.length > 1 && (
+          <Akordeon judul="Persentase benar per bagian materi" ket={`${totalSoal} soal`}>
+            <BidangRata titik={titik} />
           </Akordeon>
         )}
-        <Akordeon judul="Yang sudah baik" ket={r.kuat.length > 0 ? `${r.kuat.length} bagian` : undefined}>
-          {r.kuat.length > 0 ? (
-            <ul className="space-y-1 text-sm text-gray-800">
-              {r.kuat.map((k) => (
-                <li key={k}>✓ {k}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-gray-800">
-              {r.awal.length > 0 ? (
-                <>Belum ada bagian yang menonjol. Titik awal yang paling menjanjikan: <span className="font-medium">{r.awal[0]}</span>.</>
-              ) : (
-                "Belum ada bagian yang menonjol di try out ini. Itu wajar di tahap awal persiapan."
-              )}
-            </p>
-          )}
-        </Akordeon>
         <Akordeon judul="Paling perlu didampingi" ket={jumlahLemah > 0 ? `${jumlahLemah} topik` : undefined}>
-          <PanelLemah titik={titik} onPilih={onPilih} />
+          <PanelLemah titik={titik} />
         </Akordeon>
-        {titik.some((t) => t.pohon.length > 0) && (
-          <Akordeon judul="Rincian per topik dan soal">
-            <RincianTopik titik={titik} />
-          </Akordeon>
-        )}
       </div>
+      {titik.length > 1 && titik.some((t) => t.pohon.length > 0) && <PerkembanganLengkap titik={titik} />}
 
     </div>
   );
@@ -1182,7 +1144,7 @@ export default function HasilView({ nama, kode, paket, waAdmin }: { nama: string
       )}
 
       {mapel.map(([nm, titik], i) => (
-        <BagianMapel key={nm} id={String(i)} nama={nm} titik={titik} ringkasan={ringkasan[i]} namaDepan={namaDepan} />
+        <BagianMapel key={nm} id={String(i)} nama={nm} titik={titik} ringkasan={ringkasan[i]} />
       ))}
 
       <div ref={kartuCta} className="rounded-2xl border border-[#2a6ab5]/30 bg-gradient-to-br from-blue-50 to-white p-5">
