@@ -1167,7 +1167,7 @@ export default function HasilView({ nama, kode, paket, waAdmin }: { nama: string
                         on ? "border-[#1b4f94] bg-[#1b4f94] text-white" : "border-gray-300 bg-white text-gray-700 hover:border-[#2a6ab5]"
                       }`}
                     >
-                      {nm}
+                      {namaPendek(nm)}
                     </button>
                   );
                 })}
