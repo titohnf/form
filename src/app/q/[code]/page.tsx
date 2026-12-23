@@ -216,7 +216,7 @@ export default async function PublicQuizPage({
       .eq("kind", "tryout");
     const urutJenjang = (j?: string) => ["SD", "SMP", "SMA"].indexOf((j ?? "").toUpperCase());
     paketTkA = ((daftar ?? []) as { title: string; share_code: string | null; settings: (Partial<QuizSettings> & { jenjang?: string; mapel?: string }) | null }[])
-      .filter((q) => q.settings?.cbt_mode && q.share_code)
+      .filter((q) => q.settings?.cbt_mode && q.share_code && !q.title.startsWith("Cek Akhir") && !q.title.startsWith("Tes Perkembangan"))
       .map((q) => ({ kode: q.share_code as string, judul: q.title, jenjang: q.settings?.jenjang, mapel: q.settings?.mapel }))
       // Per jenjang (SD, SMP, ...), lalu menurut judul: Matematika dan Bahasa Indonesia berdampingan.
       .sort((a, b) => (urutJenjang(a.jenjang) + 1 || 99) - (urutJenjang(b.jenjang) + 1 || 99) || a.judul.localeCompare(b.judul, "id"));
