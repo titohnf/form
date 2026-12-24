@@ -92,7 +92,7 @@ export async function mulaiDenganKode(shareCode: string, kode: string): Promise<
       secure: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 30,
+      maxAge: 60 * 60 * 24 * 180,
     });
   }
   return { attemptId: h.attempt_id, startedAt: h.started_at, serverNow: h.server_now };

@@ -49,6 +49,9 @@ export default async function AttemptResultPage({
   // Tes Perkembangan milik paket Persiapan TKA: hasilnya langsung dibuka, dan anak kembali ke latihannya, bukan ke daftar try out.
   const { data: kuis } = await supabase.from("quizzes").select("title").eq("share_code", code).maybeSingle();
   const tesPersiapan = punyaKode && Boolean((kuis as { title: string } | null)?.title?.startsWith("Tes Perkembangan"));
+  // Try Out 1 Matematika SD adalah pintu masuk paket itu: bagi peserta berkode, langkah berikutnya latihan harian yang
+  // disusun dari hasil ini, bukan daftar try out.
+  const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === "Try Out TKA Matematika SD Kelas 6";
   const typedAttempt = attempt;
   const settings = hasil.settings ?? {};
   const hasPendingGrading = typedAttempt.total_score === null;
@@ -127,7 +130,7 @@ export default async function AttemptResultPage({
             )}
             {settings.cbt_mode && !tesPersiapan && (
               <p className="mt-4 text-sm text-gray-500">
-                Pembahasan dan rincian penguasaan tiap kompetensi akan dibuka setelah tutor mengumumkan hasil
+                Pembahasan dan rincian tiap kompetensi bisa dibaca setelah hasilnya dibuka
                 {!muridBimbel && hasilHref ? (
                   <>
                     {" "}
@@ -159,7 +162,12 @@ export default async function AttemptResultPage({
       {/* Anchor biasa, bukan Link: tujuannya di luar basePath Sora (/tryout). */}
       {!muridBimbel && (
         <div className="mt-6 text-center">
-          <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className="inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+          {pintuPersiapan && (
+            <a href="/umum/persiapan" className="mb-4 block rounded-full bg-blue-600 px-6 py-3 text-base font-semibold text-white hover:bg-blue-700">
+              Lihat latihan dari hasil ini
+            </a>
+          )}
+          <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-block px-4 py-2.5 text-sm font-semibold text-blue-700 underline" : "inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"}>
             {tesPersiapan ? "Lihat kemajuanmu" : "Kembali ke Beranda Try Out"}
           </a>
         </div>

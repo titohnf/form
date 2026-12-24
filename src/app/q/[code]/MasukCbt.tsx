@@ -108,8 +108,13 @@ export default function MasukCbt({
   async function mulai() {
     mintaLayarPenuh();
     setMemulai(true);
-    await onMulai();
-    setMemulai(false);
+    try {
+      await onMulai();
+    } catch {
+      setGalatLokal("Try out belum bisa dimulai. Periksa internetmu, lalu coba lagi.");
+    } finally {
+      setMemulai(false);
+    }
   }
 
   const pesan = galatLokal ?? error;

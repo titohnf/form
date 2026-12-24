@@ -245,11 +245,25 @@ export default function QuizForm({
       return;
     }
     setError(null);
-    const result = pakaiIdentitas
-      ? identitas?.tipe === "kode"
-        ? await mulaiDenganKode(shareCode, identitas.kode)
-        : await mulaiDenganAkun(shareCode)
-      : await startAttempt(shareCode, name, students.length > 0 ? studentId : null);
+    // Koneksi putus melempar galat. Dengan identitas, "mulai" berarti mulai ATAU lanjutkan percobaan yang sama, jadi
+    // aman diulang; tanpa penangkap ini tombolnya macet di "Memulai…".
+    let result: Awaited<ReturnType<typeof startAttempt>> | null = null;
+    for (let i = 0; i < (pakaiIdentitas ? 3 : 1) && !result; i++) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 800 * i));
+      try {
+        result = pakaiIdentitas
+          ? identitas?.tipe === "kode"
+            ? await mulaiDenganKode(shareCode, identitas.kode)
+            : await mulaiDenganAkun(shareCode)
+          : await startAttempt(shareCode, name, students.length > 0 ? studentId : null);
+      } catch {
+        result = null;
+      }
+    }
+    if (!result) {
+      setError("Try out belum bisa dimulai karena koneksi bermasalah. Periksa internetmu, muat ulang halaman, lalu coba lagi.");
+      return;
+    }
     if ("error" in result) {
       setError(result.error);
       return;
