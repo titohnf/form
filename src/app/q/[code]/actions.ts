@@ -65,6 +65,7 @@ export async function percobaanMasihBerjalan(shareCode: string, attemptId: strin
 /** Pesan untuk peserta dari kode galat fungsi database (migrasi Tera 227). */
 function pesanMasuk(pesan: string): string {
   if (pesan.includes("kode_tidak_dikenal")) return "Kode tidak dikenal. Periksa lagi kodenya, atau tanya tutor.";
+  if (pesan.includes("terlalu_banyak")) return "Terlalu banyak percobaan kode yang salah. Tunggu 10 menit, lalu coba lagi.";
   if (pesan.includes("sudah_mengerjakan")) return "Kamu sudah mengerjakan try out ini.";
   if (pesan.includes("belum_dibuka")) return "Paket soal belum dibuka.";
   if (pesan.includes("sudah_ditutup")) return "Paket soal sudah ditutup.";
