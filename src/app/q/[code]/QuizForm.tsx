@@ -440,7 +440,7 @@ export default function QuizForm({
         <button
           type="button"
           onClick={handleStart}
-          className="self-start rounded bg-black px-4 py-3 text-sm font-medium text-white hover:bg-gray-800"
+          className="self-start tebing min-h-12 rounded-xl bg-tera px-5 text-base font-extrabold text-white"
         >
           {assessment ? "Mulai Asesmen" : "Mulai Mengerjakan"}
         </button>
@@ -511,7 +511,7 @@ export default function QuizForm({
           type="button"
           disabled={step === "submitting"}
           onClick={() => handleNext(question)}
-          className="rounded bg-black px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+          className="tebing min-h-12 rounded-xl bg-tera px-5 text-base font-extrabold text-white disabled:opacity-50"
         >
           {step === "submitting" ? "Mengirim…" : "Lanjut →"}
         </button>
@@ -535,7 +535,7 @@ export default function QuizForm({
         type="button"
         disabled={step === "submitting"}
         onClick={handleSubmit}
-        className="rounded bg-black px-4 py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+        className="tebing min-h-12 rounded-xl bg-tera px-5 text-base font-extrabold text-white disabled:opacity-50"
       >
         {step === "submitting" ? "Mengirim…" : "Kirim Jawaban"}
       </button>

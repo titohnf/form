@@ -81,7 +81,7 @@ export default function StudentLogin({ title }: { title: string }) {
         <button
           type="submit"
           disabled={busy}
-          className="rounded bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:bg-gray-300"
+          className="tebing min-h-12 rounded-xl bg-tera px-5 text-base font-extrabold text-white disabled:opacity-50"
         >
           {busy ? "Masuk…" : "Masuk"}
         </button>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Attempt, QuizSettings } from "@/lib/types";
 import { rankAttempts, computeBadges } from "@/lib/gamification";
+import { tesSiapTka } from "@/lib/tes-siaptka";
 
 /** Angka untuk dibaca anak: paling banyak satu desimal, koma desimal (nilai sebagian dari soal tabel bisa pecahan). */
 const angka = (n: number) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 });
@@ -46,9 +47,9 @@ export default async function AttemptResultPage({
   const berandaTryOut = peran === "mandiri" ? "/mandiri/tryout" : punyaKode ? "/umum/tryout" : "/";
   const hasilHref = berandaTryOut === "/" ? null : `${berandaTryOut}/${attempt.quiz_id}`;
 
-  // Tes Perkembangan milik paket Persiapan TKA: hasilnya langsung dibuka, dan anak kembali ke latihannya, bukan ke daftar try out.
+  // Try Out 2 dan 3 milik paket SiapTKA: hasilnya langsung dibuka, dan anak kembali ke latihannya, bukan ke daftar try out.
   const { data: kuis } = await supabase.from("quizzes").select("title").eq("share_code", code).maybeSingle();
-  const tesPersiapan = punyaKode && Boolean((kuis as { title: string } | null)?.title?.startsWith("Tes Perkembangan"));
+  const tesPersiapan = punyaKode && tesSiapTka((kuis as { title: string } | null)?.title);
   // Try Out 1 Matematika SD adalah pintu masuk paket itu: bagi peserta berkode, langkah berikutnya latihan harian yang
   // disusun dari hasil ini, bukan daftar try out.
   const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === "Try Out TKA Matematika SD Kelas 6";
@@ -101,7 +102,7 @@ export default async function AttemptResultPage({
             {settings.cbt_mode && !muridBimbel && hasilHref && (
               <p className="mt-3 text-sm text-gray-500">
                 Kamu bisa melihat hasilnya lewat{" "}
-                <a href={hasilHref} className="font-medium text-[#1b4f94] underline">
+                <a href={hasilHref} className="font-medium text-tera-tua underline">
                   halaman Try Out
                 </a>{" "}
                 setelah hasilnya dibuka, tanpa perlu memasukkan kode lagi.
@@ -145,7 +146,7 @@ export default async function AttemptResultPage({
                   <>
                     {" "}
                     di{" "}
-                    <a href={hasilHref} className="font-medium text-[#1b4f94] underline">
+                    <a href={hasilHref} className="font-medium text-tera-tua underline">
                       halaman Try Out
                     </a>
                   </>

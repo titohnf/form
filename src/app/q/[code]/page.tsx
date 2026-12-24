@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { McqOptions, Question, Quiz, QuizSettings } from "@/lib/types";
 import QuizForm from "./QuizForm";
 import StudentLogin from "./StudentLogin";
+import { judulTampil, tesSiapTka } from "@/lib/tes-siaptka";
 
 /** Satu baris dari `assessment_entry()` — paket soal ini di sesi ini, plus hak murid yang login. */
 interface AssessmentEntry {
@@ -52,7 +53,7 @@ export default async function PublicQuizPage({
     if (!user) {
       return (
         <div className="mx-auto max-w-2xl px-4 py-10">
-          <h1 className="text-2xl font-semibold">{entry.title}</h1>
+          <h1 className="text-2xl font-semibold">{judulTampil(entry.title)}</h1>
           {entry.class_name && <p className="mt-1 text-gray-500">{entry.class_name}</p>}
           <StudentLogin title="Asesmen ini" />
         </div>
@@ -71,7 +72,7 @@ export default async function PublicQuizPage({
     if (!entry.eligible) {
       return (
         <div className="mx-auto max-w-2xl px-4 py-10">
-          <h1 className="text-2xl font-semibold">{entry.title}</h1>
+          <h1 className="text-2xl font-semibold">{judulTampil(entry.title)}</h1>
           <p className="mt-6 rounded bg-red-50 p-4 text-sm text-red-700">
             Akun ini tidak terdaftar di kelas sesi tersebut, jadi belum bisa mengerjakan. Kalau
             kamu merasa seharusnya terdaftar, beri tahu tutormu.
@@ -212,7 +213,7 @@ export default async function PublicQuizPage({
       .eq("kind", "tryout");
     const urutJenjang = (j?: string) => ["SD", "SMP", "SMA"].indexOf((j ?? "").toUpperCase());
     paketTkA = ((daftar ?? []) as { title: string; share_code: string | null; settings: (Partial<QuizSettings> & { jenjang?: string; mapel?: string }) | null }[])
-      .filter((q) => q.settings?.cbt_mode && q.share_code && !q.title.startsWith("Cek Akhir") && !q.title.startsWith("Tes Perkembangan"))
+      .filter((q) => q.settings?.cbt_mode && q.share_code && !q.title.startsWith("Cek Akhir") && !tesSiapTka(q.title))
       .map((q) => ({ kode: q.share_code as string, judul: q.title, jenjang: q.settings?.jenjang, mapel: q.settings?.mapel }))
       // Per jenjang (SD, SMP, ...), lalu menurut judul: Matematika dan Bahasa Indonesia berdampingan.
       .sort((a, b) => (urutJenjang(a.jenjang) + 1 || 99) - (urutJenjang(b.jenjang) + 1 || 99) || a.judul.localeCompare(b.judul, "id"));
@@ -220,7 +221,7 @@ export default async function PublicQuizPage({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">{typedQuiz.title}</h1>
+      <h1 className="text-2xl font-semibold">{judulTampil(typedQuiz.title)}</h1>
       {typedQuiz.description && <p className="mt-1 text-gray-500">{typedQuiz.description}</p>}
 
       {error && <p className="mt-4 rounded bg-red-50 p-3 text-sm text-red-700">{error}</p>}
@@ -250,7 +251,7 @@ export default async function PublicQuizPage({
             acakSoal={settings.shuffle_questions ?? false}
             acakPilihan={settings.shuffle_choices ?? false}
             timeLimitMinutes={settings.time_limit_minutes ?? null}
-            judul={typedQuiz.title}
+            judul={judulTampil(typedQuiz.title)}
             kode={code}
             paket={paketTkA}
             assessment={entry ? { studentName } : null}

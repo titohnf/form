@@ -1,3 +1,3 @@
-jakarta-latin.woff2: Plus Jakarta Sans (huruf Latin, ketebalan 200-800), Copyright 2020 The Plus Jakarta Sans Project Authors
-(https://github.com/tokotype/PlusJakartaSans), lisensi SIL Open Font License 1.1 (https://openfontlicense.org).
+nunito-latin.woff2: Nunito (huruf Latin, ketebalan 200-1000), Copyright 2014 The Nunito Project Authors
+(https://github.com/googlefonts/nunito), lisensi SIL Open Font License 1.1 (https://openfontlicense.org).
 Disalin ke sini, bukan next/font/google, supaya build tidak bergantung pada fonts.gstatic.com.

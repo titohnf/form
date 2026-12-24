@@ -43,7 +43,7 @@ body {
 
 /* Layar murid: satu keluarga huruf dan satu bentuk tombol utama dengan Tera. */
 .tampilan-siswa {
-  font-family: var(--font-jakarta), var(--font-stack-sans);
+  font-family: var(--font-nunito), var(--font-stack-sans);
 }
 .tebing {
   box-shadow: 0 4px 0 var(--tebing, #0048b8);
