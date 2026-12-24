@@ -1,5 +1,4 @@
 import { cookies } from "next/headers";
-import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { McqOptions, Question, Quiz, QuizSettings } from "@/lib/types";
@@ -198,10 +197,7 @@ export default async function PublicQuizPage({
   // pilih paket) sudah dihapus. Masuk dilakukan di halaman /login alamat ini (sora.: kode, app.: email),
   // lalu memilih try out dari menu Try Out. Alamat mutlak karena Sora dipasang di bawah basePath /tryout.
   if (!entry && settings.cbt_mode && learners.length === 0 && !identitasAwal) {
-    const h = await headers();
-    const host = h.get("x-forwarded-host") ?? h.get("host");
-    const protokol = h.get("x-forwarded-proto") ?? (host?.includes("localhost") ? "http" : "https");
-    if (host) redirect(`${protokol}://${host}/login`);
+    redirect("/masuk");
   }
 
   // Daftar paket try out TKA yang bisa dipilih di halaman masuk. Hanya paket
