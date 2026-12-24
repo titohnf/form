@@ -12,7 +12,7 @@ export default async function AttemptResultPage({
 }: {
   params: Promise<{ code: string; attemptId: string }>;
 }) {
-  const { attemptId } = await params;
+  const { code, attemptId } = await params;
   const supabase = await createClient();
 
   // Percobaan SENDIRI dibaca lewat fungsi database (migrasi Tera 231): peserta
@@ -46,6 +46,9 @@ export default async function AttemptResultPage({
   const berandaTryOut = peran === "mandiri" ? "/mandiri/tryout" : punyaKode ? "/umum/tryout" : "/";
   const hasilHref = berandaTryOut === "/" ? null : `${berandaTryOut}/${attempt.quiz_id}`;
 
+  // Tes Perkembangan milik paket Persiapan TKA: hasilnya langsung dibuka, dan anak kembali ke latihannya, bukan ke daftar try out.
+  const { data: kuis } = await supabase.from("quizzes").select("title").eq("share_code", code).maybeSingle();
+  const tesPersiapan = punyaKode && Boolean((kuis as { title: string } | null)?.title?.startsWith("Tes Perkembangan"));
   const typedAttempt = attempt;
   const settings = hasil.settings ?? {};
   const hasPendingGrading = typedAttempt.total_score === null;
@@ -122,7 +125,7 @@ export default async function AttemptResultPage({
                 </p>
               </>
             )}
-            {settings.cbt_mode && (
+            {settings.cbt_mode && !tesPersiapan && (
               <p className="mt-4 text-sm text-gray-500">
                 Pembahasan dan rincian penguasaan tiap kompetensi akan dibuka setelah tutor mengumumkan hasil
                 {!muridBimbel && hasilHref ? (
@@ -156,8 +159,8 @@ export default async function AttemptResultPage({
       {/* Anchor biasa, bukan Link: tujuannya di luar basePath Sora (/tryout). */}
       {!muridBimbel && (
         <div className="mt-6 text-center">
-          <a href={berandaTryOut} className="inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-            Kembali ke Beranda Try Out
+          <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className="inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
+            {tesPersiapan ? "Lihat kemajuanmu" : "Kembali ke Beranda Try Out"}
           </a>
         </div>
       )}

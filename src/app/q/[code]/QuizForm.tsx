@@ -325,6 +325,12 @@ export default function QuizForm({
               void document.exitFullscreen().catch(() => {});
             }
             router.push(r.url);
+            // Jawaban sudah diterima. Bila perpindahan halaman di browser tersangkut, buka halaman hasil dengan muat penuh
+            // supaya anak tidak menatap "Mengirim…" tanpa akhir.
+            const tujuan = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${r.url}`;
+            setTimeout(() => {
+              if (!window.location.pathname.includes("/result/")) window.location.assign(tujuan);
+            }, 3000);
             return;
           }
           if (r.galat === "tidak_ditemukan") break;
