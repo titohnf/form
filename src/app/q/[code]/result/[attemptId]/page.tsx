@@ -77,11 +77,17 @@ export default async function AttemptResultPage({
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10">
-      <h1 className="text-2xl font-semibold">Terima kasih, {typedAttempt.guest_name}!</h1>
-      <p className="mt-1 text-gray-500">Jawabanmu sudah terkirim.</p>
+    <div className="mx-auto max-w-xl px-4 py-8">
+      <div className="text-center">
+        {settings.cbt_mode && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/ikon/trophy-bk.png`} alt="" width={80} height={80} className="mx-auto mb-3 h-20 w-20" />
+        )}
+        <h1 className="text-2xl font-extrabold leading-tight text-slate-900">Selesai, {typedAttempt.guest_name.trim().split(/\s+/)[0]}!</h1>
+        <p className="mt-1 text-base text-slate-700">Jawabanmu sudah terkirim. Terima kasih sudah menyelesaikannya.</p>
+      </div>
 
-      <div className="mt-6 rounded border border-gray-200 p-6 text-center">
+      <div className="mt-6 rounded-2xl border-2 border-b-4 border-slate-200 border-b-slate-300 bg-white p-6 text-center">
         {!showScore ? (
           <>
             <p className="text-lg font-medium text-gray-600">
@@ -111,14 +117,18 @@ export default async function AttemptResultPage({
             {settings.cbt_mode && totalWeight > 0 ? (
               <>
                 {/* Try out TKA: yang dibaca anak adalah NILAI 0-100; skor mentah hanya keterangan. */}
-                <p className="text-sm text-gray-500">Nilai kamu</p>
-                <p className="text-6xl font-semibold text-[#1b4f94]">
+                <p className="text-base font-bold text-slate-600">{pintuPersiapan ? "Titik awalmu" : "Nilaimu"}</p>
+                <p className="text-6xl font-extrabold tabular-nums text-tera-tua">
                   {angka(((typedAttempt.total_score ?? 0) / totalWeight) * 100)}
                 </p>
-                <p className="mt-1 text-sm text-gray-500">dari 100</p>
-                <p className="mt-3 text-xs text-gray-400">
-                  Skor {angka(typedAttempt.total_score ?? 0)} dari {angka(totalWeight)}
-                </p>
+                <p className="mt-1 text-base text-slate-600">dari 100</p>
+                {pintuPersiapan ? (
+                  <p className="mt-4 text-base leading-relaxed text-slate-700">Dari sini kita tahu mana yang sudah kamu bisa, dan mana yang perlu dikuatkan.</p>
+                ) : (
+                  <p className="mt-3 text-sm text-slate-600">
+                    Skor {angka(typedAttempt.total_score ?? 0)} dari {angka(totalWeight)}
+                  </p>
+                )}
               </>
             ) : (
               <>
@@ -128,8 +138,8 @@ export default async function AttemptResultPage({
                 </p>
               </>
             )}
-            {settings.cbt_mode && !tesPersiapan && (
-              <p className="mt-4 text-sm text-gray-500">
+            {settings.cbt_mode && !tesPersiapan && !pintuPersiapan && (
+              <p className="mt-4 text-sm text-slate-600">
                 Pembahasan dan rincian tiap kompetensi bisa dibaca setelah hasilnya dibuka
                 {!muridBimbel && hasilHref ? (
                   <>
@@ -163,11 +173,11 @@ export default async function AttemptResultPage({
       {!muridBimbel && (
         <div className="mt-6 text-center">
           {pintuPersiapan && (
-            <a href="/umum/persiapan" className="mb-4 block rounded-full bg-blue-600 px-6 py-3 text-base font-semibold text-white hover:bg-blue-700">
-              Lihat latihan dari hasil ini
+            <a href="/umum/persiapan" className="tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white mb-4">
+              Lihat hasil per topik
             </a>
           )}
-          <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-block px-4 py-2.5 text-sm font-semibold text-blue-700 underline" : "inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"}>
+          <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-flex min-h-11 items-center px-4 text-base font-bold text-tera-tua underline underline-offset-4" : "tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white"}>
             {tesPersiapan ? "Lihat kemajuanmu" : "Kembali ke Beranda Try Out"}
           </a>
         </div>

@@ -120,21 +120,21 @@ export default function MasukCbt({
   const pesan = galatLokal ?? error;
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-[#eef3f8]">
+    <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-100">
       <PitaBiru />
       <main className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-xl sm:p-8">
+        <div className="w-full max-w-md rounded-2xl border-2 border-b-4 border-slate-200 border-b-slate-300 bg-white p-5 sm:p-8">
           {tahap === "masuk" ? (
             <>
               <div className="flex flex-col items-center text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#2a6ab5] text-white">
+                <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tera text-white">
                   <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
                     <path d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Z" />
                     <path d="M5 13.2V17c0 1.7 3.1 3 7 3s7-1.3 7-3v-3.8l-7 3.8-7-3.8Z" />
                   </svg>
                 </span>
-                <h1 className="mt-3 text-xl font-semibold text-gray-900">Selamat Datang</h1>
-                <p className="mt-1 text-sm text-gray-500">
+                <h1 className="mt-3 text-xl font-extrabold text-slate-900">Selamat Datang</h1>
+                <p className="mt-1 text-base text-slate-700">
                   Isi data dan pilih paket soal yang akan dikerjakan untuk memulai try out.
                 </p>
               </div>
@@ -148,7 +148,7 @@ export default function MasukCbt({
               >
                 {!pakaiIdentitas && (
                 <div>
-                  <label htmlFor="nama-peserta" className="text-xs font-bold text-gray-800">
+                  <label htmlFor="nama-peserta" className="text-base font-bold text-slate-900">
                     {students.length > 0 ? "Nama Peserta:" : "Nama Lengkap:"}
                   </label>
                   {students.length > 0 ? (
@@ -156,7 +156,7 @@ export default function MasukCbt({
                       id="nama-peserta"
                       value={studentId}
                       onChange={(e) => onStudentId(e.target.value)}
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-600"
+                      className="mt-1.5 min-h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base outline-none focus:border-tera"
                     >
                       <option value="">Pilih nama</option>
                       {students.map((s) => (
@@ -172,7 +172,7 @@ export default function MasukCbt({
                       onChange={(e) => onGuestName(e.target.value)}
                       placeholder="Tulis nama lengkap"
                       autoComplete="name"
-                      className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-600"
+                      className="mt-1.5 min-h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base outline-none focus:border-tera"
                     />
                   )}
                 </div>
@@ -180,7 +180,7 @@ export default function MasukCbt({
                 )}
 
                 <div>
-                  <label htmlFor="paket-soal" className="text-xs font-bold text-gray-800">
+                  <label htmlFor="paket-soal" className="text-base font-bold text-slate-900">
                     Paket Soal:
                   </label>
                   <select
@@ -189,7 +189,7 @@ export default function MasukCbt({
                     onChange={(e) => {
                       if (e.target.value !== kode) router.push(`/q/${e.target.value}`);
                     }}
-                    className="mt-1.5 w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm shadow-sm outline-none focus:border-blue-600"
+                    className="mt-1.5 min-h-12 w-full rounded-xl border-2 border-slate-300 bg-white px-3 text-base outline-none focus:border-tera"
                   >
                     {[...new Set(daftarPaket.map((p) => p.jenjang ?? ""))].map((j) => {
                       const isi = daftarPaket.filter((p) => (p.jenjang ?? "") === j);
@@ -214,7 +214,7 @@ export default function MasukCbt({
 
                 <button
                   type="submit"
-                  className="mt-1 w-full disabled:opacity-50 rounded-lg bg-gradient-to-r from-[#1b4f94] to-[#2a6ab5] px-4 py-3 text-sm font-semibold text-white shadow hover:opacity-95"
+                  className="tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white mt-1 w-full"
                 >
                   Lanjut
                 </button>
@@ -222,31 +222,30 @@ export default function MasukCbt({
             </>
           ) : (
             <>
-              <h1 className="text-lg font-semibold text-gray-900">Konfirmasi Data Peserta</h1>
-              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
-                <dt className="text-gray-500">Nama</dt>
-                <dd className="font-medium text-gray-900">{nama}</dd>
-                <dt className="text-gray-500">Paket</dt>
-                <dd className="font-medium text-gray-900">{judul}</dd>
-                <dt className="text-gray-500">Jumlah soal</dt>
-                <dd className="font-medium text-gray-900">{jumlahSoal}</dd>
+              <h1 className="text-xl font-extrabold text-slate-900">Siap mulai?</h1>
+              <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-base">
+                <dt className="text-slate-600">Nama</dt>
+                <dd className="font-bold text-slate-900">{nama}</dd>
+                <dt className="text-slate-600">Paket</dt>
+                <dd className="font-bold text-slate-900">{judul}</dd>
+                <dt className="text-slate-600">Jumlah soal</dt>
+                <dd className="font-bold text-slate-900">{jumlahSoal}</dd>
                 {menit && (
                   <>
-                    <dt className="text-gray-500">Waktu</dt>
-                    <dd className="font-medium text-gray-900">{menit} menit</dd>
+                    <dt className="text-slate-600">Waktu</dt>
+                    <dd className="font-bold text-slate-900">{menit} menit</dd>
                   </>
                 )}
               </dl>
 
-              <div className="mt-5 rounded bg-blue-50 p-4">
-                <p className="text-sm font-semibold text-blue-900">Petunjuk pengerjaan</p>
-                <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-blue-900">
-                  <li>Soal tampil satu per satu. Kamu bisa kembali ke soal sebelumnya.</li>
-                  <li>Tandai soal yang masih ragu-ragu dengan tombol Ragu-ragu.</li>
-                  <li>Buka Daftar soal untuk melihat soal yang sudah dan belum dijawab.</li>
-                  <li>Tekan sebuah gambar untuk memperbesarnya. Ukuran huruf soal bisa diubah dengan tombol A.</li>
-                  {menit && <li>Waktu berjalan setelah kamu menekan tombol Mulai. Jawaban terkirim otomatis saat waktu habis.</li>}
-                  <li>Jangan menutup atau memuat ulang halaman, dan jangan berpindah tab atau aplikasi selama mengerjakan. Ujian berjalan di layar penuh, dan setiap kali kamu meninggalkan halaman, kejadiannya dicatat dan dapat dilihat oleh tutor.</li>
+              <div className="mt-5 rounded-xl bg-slate-100 p-4">
+                <p className="text-base font-extrabold text-slate-900">Yang perlu kamu tahu</p>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-base leading-snug text-slate-800">
+                  <li>Soal tampil satu per satu, dan kamu bisa kembali ke soal sebelumnya.</li>
+                  <li>Belum yakin? Tandai dengan Ragu-ragu, lalu cek lagi lewat Daftar soal.</li>
+                  <li>Tekan gambar untuk memperbesarnya. Tombol A mengubah ukuran huruf.</li>
+                  {menit && <li>Waktu berjalan sejak kamu menekan Mulai. Saat waktu habis, jawabanmu terkirim sendiri.</li>}
+                  <li>Tetap di halaman ini sampai selesai. Berpindah tab atau aplikasi akan dicatat dan bisa dilihat tutor.</li>
                 </ul>
               </div>
 
@@ -264,7 +263,7 @@ export default function MasukCbt({
                     type="button"
                     onClick={dariMenu ? kembaliKeMenu : () => setTahap("masuk")}
                     disabled={memulai}
-                    className="rounded-full border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    className="min-h-12 rounded-xl border-2 border-b-4 border-slate-200 border-b-slate-300 bg-white px-4 text-base font-bold text-slate-800 active:bg-slate-100"
                   >
                     Kembali
                   </button>
@@ -273,7 +272,7 @@ export default function MasukCbt({
                   type="button"
                   onClick={mulai}
                   disabled={memulai}
-                  className="flex-1 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                  className="tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white flex-1 disabled:opacity-60"
                 >
                   {memulai ? "Memulai…" : "Mulai Mengerjakan"}
                 </button>
@@ -283,7 +282,7 @@ export default function MasukCbt({
         </div>
       </main>
       <footer className="pb-4 text-center">
-        <span className="rounded-full bg-white px-4 py-1.5 text-xs text-gray-600 shadow">© Bimbel Tera</span>
+        <span className="rounded-full bg-white px-4 py-1.5 text-xs text-slate-600">© Bimbel Tera</span>
       </footer>
     </div>
   );

@@ -5,6 +5,12 @@
   --foreground: #171717;
 }
 
+@theme {
+  /* Warna logo, sama dengan Tera. */
+  --color-tera: #0060f0;
+  --color-tera-tua: #0048b8;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -33,4 +39,17 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-stack-sans);
+}
+
+/* Layar murid: satu keluarga huruf dan satu bentuk tombol utama dengan Tera. */
+.tampilan-siswa {
+  font-family: var(--font-jakarta), var(--font-stack-sans);
+}
+.tebing {
+  box-shadow: 0 4px 0 var(--tebing, #0048b8);
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+.tebing:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--tebing, #0048b8);
 }

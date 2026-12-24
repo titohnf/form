@@ -442,7 +442,7 @@ export default function TampilanCbt({
               ada, jadi waktu ikut tampil di sini. */}
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-3">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h2 className="text-lg font-medium text-gray-900">Soal nomor {nomor + 1}</h2>
+              <h2 className="text-lg font-extrabold text-slate-900">Soal nomor {nomor + 1}</h2>
               {sisa !== null && (
                 <div className="sm:hidden">
                   <KotakWaktu sisa={sisa} gelap={false} />
@@ -472,7 +472,7 @@ export default function TampilanCbt({
               <button
                 type="button"
                 onClick={() => setDaftarTerbuka(true)}
-                className="flex items-center gap-2 rounded-md border border-blue-600 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50"
+                className="flex items-center gap-2 min-h-11 rounded-xl border-2 border-tera bg-white px-3 text-sm font-bold text-tera-tua active:bg-blue-50"
               >
                 <IkonKotak />
                 Daftar soal
@@ -506,14 +506,14 @@ export default function TampilanCbt({
               type="button"
               onClick={() => pindah(nomor - 1)}
               disabled={nomor === 0}
-              className="whitespace-nowrap rounded-full bg-rose-400 px-2.5 py-2 text-[13px] sm:text-sm font-medium text-white hover:bg-rose-500 disabled:opacity-40 sm:px-6"
+              className="whitespace-nowrap min-h-11 rounded-xl border-2 border-slate-300 bg-white px-2.5 py-2 text-[13px] sm:text-sm font-bold text-slate-800 active:bg-slate-100 disabled:opacity-40 sm:px-6"
             >
               ‹ <span className="sm:hidden">Sebelumnya</span>
               <span className="hidden sm:inline">Soal sebelumnya</span>
             </button>
             <label
-              className={`flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-[13px] font-medium sm:gap-2 sm:px-6 sm:text-sm ${
-                ragu.has(soal.id) ? "bg-amber-500 text-white" : "bg-amber-400 text-gray-900"
+              className={`flex cursor-pointer items-center gap-1.5 min-h-11 whitespace-nowrap rounded-xl px-2.5 py-2 text-[13px] font-bold sm:gap-2 sm:px-6 sm:text-sm ${
+                ragu.has(soal.id) ? "bg-amber-400 text-slate-900 ring-2 ring-amber-700" : "bg-amber-300 text-slate-900"
               }`}
             >
               <input type="checkbox" checked={ragu.has(soal.id)} onChange={() => ubahRagu(soal.id)} />
@@ -523,7 +523,7 @@ export default function TampilanCbt({
               <button
                 type="button"
                 onClick={() => setKonfirmasi(true)}
-                className="whitespace-nowrap rounded-full bg-green-600 px-2.5 py-2 text-[13px] sm:text-sm font-medium text-white hover:bg-green-700 sm:px-6"
+                className="whitespace-nowrap min-h-11 rounded-xl bg-green-700 px-2.5 py-2 text-[13px] sm:text-sm font-bold text-white active:bg-green-800 sm:px-6"
               >
                 Selesai
               </button>
@@ -531,7 +531,7 @@ export default function TampilanCbt({
               <button
                 type="button"
                 onClick={() => pindah(nomor + 1)}
-                className="whitespace-nowrap rounded-full bg-blue-600 px-2.5 py-2 text-[13px] sm:text-sm font-medium text-white hover:bg-blue-700 sm:px-6"
+                className="whitespace-nowrap min-h-11 rounded-xl bg-tera px-2.5 py-2 text-[13px] sm:text-sm font-bold text-white active:bg-tera-tua sm:px-6"
               >
                 <span className="sm:hidden">Berikutnya</span>
                 <span className="hidden sm:inline">Soal berikutnya</span> ›
@@ -616,7 +616,7 @@ export default function TampilanCbt({
                 setDaftarTerbuka(false);
                 setKonfirmasi(true);
               }}
-              className="mt-4 w-full rounded-full bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+              className="mt-4 min-h-12 w-full rounded-xl bg-green-700 px-4 text-base font-extrabold text-white active:bg-green-800"
             >
               Selesai dan kirim jawaban
             </button>
@@ -636,7 +636,7 @@ export default function TampilanCbt({
             </span>
             {peringatan === "jauh" ? (
               <>
-                <h3 id="judul-peringatan" className="mt-3 text-lg font-semibold text-gray-900">
+                <h3 id="judul-peringatan" className="mt-3 text-lg font-extrabold text-slate-900">
                   Kamu meninggalkan halaman ujian
                 </h3>
                 <p className="mt-2 text-sm text-gray-600">
@@ -648,7 +648,7 @@ export default function TampilanCbt({
               </>
             ) : (
               <>
-                <h3 id="judul-peringatan" className="mt-3 text-lg font-semibold text-gray-900">
+                <h3 id="judul-peringatan" className="mt-3 text-lg font-extrabold text-slate-900">
                   Ujian berjalan di layar penuh
                 </h3>
                 <p className="mt-2 text-sm text-gray-600">
@@ -659,7 +659,7 @@ export default function TampilanCbt({
             <button
               type="button"
               onClick={kembaliKeUjian}
-              className="mt-5 w-full rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow hover:bg-blue-700"
+              className="tebing mt-5 min-h-12 w-full rounded-xl bg-tera px-4 text-base font-extrabold text-white"
             >
               {peringatan === "jauh" ? "Kembali ke ujian" : "Masuk layar penuh"}
             </button>
@@ -675,13 +675,13 @@ export default function TampilanCbt({
             role="alertdialog"
             aria-labelledby="judul-kirim"
           >
-            <div className="flex flex-col items-center bg-gradient-to-b from-blue-50 to-white px-6 pb-3 pt-6 text-center">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-md">
+            <div className="flex flex-col items-center px-6 pb-3 pt-6 text-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-tera text-white">
                 <svg viewBox="0 0 24 24" className="h-7 w-7" fill="currentColor" aria-hidden="true">
                   <path d="M3.4 11.2 20.6 3.6c.8-.4 1.6.4 1.2 1.2l-7.6 17.2c-.4.9-1.7.8-2-.2l-1.9-6.2-6.2-1.9c-1-.3-1.1-1.6-.2-2Z" />
                 </svg>
               </span>
-              <h3 id="judul-kirim" className="mt-3 text-lg font-semibold text-gray-900">
+              <h3 id="judul-kirim" className="mt-3 text-lg font-extrabold text-slate-900">
                 Kirim jawaban sekarang?
               </h3>
               <p className="mt-1 text-sm text-gray-500">Periksa kembali sebelum mengirim. Setelah dikirim, jawaban tidak bisa diubah.</p>
@@ -717,7 +717,7 @@ export default function TampilanCbt({
                             pindah(i);
                           }}
                           aria-label={`Ke soal ${i + 1}, belum dijawab`}
-                          className="h-8 min-w-8 rounded border border-red-300 bg-white px-2 text-sm font-medium text-red-700 hover:bg-red-100"
+                          className="h-11 min-w-11 rounded-lg border border-red-300 bg-white px-2 text-sm font-medium text-red-700 hover:bg-red-100"
                         >
                           {i + 1}
                         </button>
@@ -741,7 +741,7 @@ export default function TampilanCbt({
                             pindah(i);
                           }}
                           aria-label={`Ke soal ${i + 1}, ragu-ragu`}
-                          className="h-8 min-w-8 rounded border border-yellow-500 bg-yellow-300 px-2 text-sm font-medium text-yellow-950 hover:bg-yellow-400"
+                          className="h-11 min-w-11 rounded-lg border border-yellow-500 bg-yellow-300 px-2 text-sm font-medium text-yellow-950 hover:bg-yellow-400"
                         >
                           {i + 1}
                         </button>
@@ -757,7 +757,7 @@ export default function TampilanCbt({
                 type="button"
                 onClick={() => setKonfirmasi(false)}
                 disabled={submitting}
-                className="rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50"
+                className="min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-bold text-slate-800 active:bg-slate-100 disabled:opacity-50"
               >
                 Kembali mengerjakan
               </button>
@@ -768,7 +768,7 @@ export default function TampilanCbt({
                   sudahKirim.current = true;
                   onSubmit();
                 }}
-                className="rounded-lg bg-green-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-green-700 disabled:opacity-50"
+                className="min-h-12 rounded-xl bg-green-700 px-5 text-base font-extrabold text-white active:bg-green-800 disabled:opacity-50"
               >
                 {submitting ? "Mengirim…" : "Ya, kirim jawaban"}
               </button>

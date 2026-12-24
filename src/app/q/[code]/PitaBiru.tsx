@@ -21,16 +21,8 @@ export default function PitaBiru({
 }) {
   return (
     <header
-      className={`relative shrink-0 overflow-hidden bg-gradient-to-r from-[#1b4f94] via-[#2a6ab5] to-[#1b4f94] px-4 pt-3 text-white sm:px-10 sm:pt-4 ${kelas || "pb-3 sm:pb-4"}`}
+      className={`relative shrink-0 overflow-hidden bg-tera-tua px-4 pt-3 text-white sm:px-10 sm:pt-4 ${kelas || "pb-3 sm:pb-4"}`}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -left-10 -top-24 h-64 w-96 rotate-12 bg-white/10 [clip-path:polygon(0_0,100%_0,60%_100%,0_100%)]"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-16 -top-16 h-56 w-80 -rotate-12 bg-black/10 [clip-path:polygon(40%_0,100%_0,100%_100%,0_100%)]"
-      />
       <div className="relative flex items-center justify-between gap-4">
         <div className="flex min-w-0 items-center gap-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
