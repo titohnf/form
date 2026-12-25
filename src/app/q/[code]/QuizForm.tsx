@@ -7,8 +7,10 @@ import { BRANCH_END } from "@/lib/types";
 import QuestionInput from "@/lib/QuestionInput";
 import TampilanCbt, { type KondisiCbt } from "./TampilanCbt";
 import MasukCbt from "./MasukCbt";
+import LayarKirim from "./LayarKirim";
 import { percobaanMasihBerjalan, startAttempt, startAssessmentAttempt, mulaiDenganKode, mulaiDenganAkun, saveAnswer, finalizeAttempt, kirimPercobaan, jawabanTersimpan, catatKejadian, catatPosisi } from "./actions";
 import { susunUntukPeserta } from "@/lib/acak";
+import { terjawab } from "@/lib/terjawab";
 import { AntreanJawaban, type IsiAntrean } from "@/lib/antrean-jawaban";
 
 interface Student {
@@ -81,7 +83,9 @@ export default function QuizForm({
 }) {
   const [step, setStep] = useState<"name" | "quiz" | "submitting">("name");
   const router = useRouter();
-  const [galatKirim, setGalatKirim] = useState<string | null>(null);
+  const [galatKirim, setGalatKirim] = useState(false);
+  /** Terkirim sendiri karena waktu habis: hasilnya dibuka sesudah anak membaca pemberitahuannya. */
+  const [habis, setHabis] = useState<(() => void) | null>(null);
   const [guestName, setGuestName] = useState("");
   const [studentId, setStudentId] = useState("");
   // Identitas peserta try out TKA: kode peserta (murid luar) atau akun Tera.
@@ -305,8 +309,9 @@ export default function QuizForm({
 
   async function handleSubmit() {
     if (!attemptId || step === "submitting") return;
+    const waktuHabis = cbt && timeLimitMinutes !== null && mulaiMs !== null && Date.now() + skew >= mulaiMs + timeLimitMinutes * 60000;
     setStep("submitting");
-    setGalatKirim(null);
+    setGalatKirim(false);
     // Semua jawaban harus sudah diterima server SEBELUM dinilai. Antrean dicoba beberapa kali;
     // bila masih ada yang tertunda, pengiriman ditahan dan peserta diberi tahu (bukan dikirim
     // diam-diam dengan jawaban yang kurang).
@@ -316,9 +321,7 @@ export default function QuizForm({
     }
     if (cbt && antrean.jumlah > 0 && !antrean.habis) {
       setStep("quiz");
-      setGalatKirim(
-        `${antrean.jumlah} jawabanmu belum sampai ke server karena koneksi bermasalah. Jawabanmu masih tersimpan di perangkat. Periksa internetmu, lalu tekan Kirim jawaban lagi.`,
-      );
+      setGalatKirim(true);
       return;
     }
     // Untuk TKA: salinan di perangkat BARU dihapus setelah server menjawab sukses. Dulu dihapus
@@ -338,13 +341,21 @@ export default function QuizForm({
             if (typeof document !== "undefined" && document.fullscreenElement) {
               void document.exitFullscreen().catch(() => {});
             }
-            router.push(r.url);
-            // Jawaban sudah diterima. Bila perpindahan halaman di browser tersangkut, buka halaman hasil dengan muat penuh
-            // supaya anak tidak menatap "Mengirim…" tanpa akhir.
-            const tujuan = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${r.url}`;
-            setTimeout(() => {
-              if (!window.location.pathname.includes("/result/")) window.location.assign(tujuan);
-            }, 3000);
+            // Di luar basePath aplikasi ini (SiapTKA di Tera): muat penuh.
+            const luar = r.luar;
+            const buka = () => {
+              setHabis(null);
+              if (luar) return window.location.assign(luar);
+              router.push(r.url);
+              // Jawaban sudah diterima. Bila perpindahan halaman di browser tersangkut, buka halaman hasil dengan muat penuh
+              // supaya anak tidak menatap "Mengirim…" tanpa akhir.
+              const tujuan = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}${r.url}`;
+              setTimeout(() => {
+                if (!window.location.pathname.includes("/result/")) window.location.assign(tujuan);
+              }, 3000);
+            };
+            if (waktuHabis) setHabis(() => buka);
+            else buka();
             return;
           }
           if (r.galat === "tidak_ditemukan") break;
@@ -354,7 +365,7 @@ export default function QuizForm({
         await new Promise((res) => setTimeout(res, 1000 * (i + 1)));
       }
       setStep("quiz");
-      setGalatKirim("Jawabanmu belum terkirim karena koneksi bermasalah. Jawabanmu aman. Periksa internetmu, lalu tekan Kirim jawaban lagi.");
+      setGalatKirim(true);
       return;
     }
     await finalizeAttempt(shareCode, attemptId);
@@ -452,9 +463,7 @@ export default function QuizForm({
     return (
       <>
       {galatKirim ? (
-        <div role="alert" className="fixed inset-x-0 top-0 z-[60] bg-red-600 px-4 py-3 text-center text-sm font-medium text-white shadow-lg">
-          {galatKirim}
-        </div>
+        <LayarKirim k={{ jenis: "belum", kirimLagi: () => void handleSubmit() }} />
       ) : (
         peringatanTunda && (
           <div role="status" className="fixed inset-x-0 top-0 z-[60] bg-amber-500 px-4 py-2 text-center text-sm font-medium text-white shadow-lg">
@@ -462,6 +471,7 @@ export default function QuizForm({
           </div>
         )
       )}
+      {step === "submitting" && <LayarKirim k={habis ? { jenis: "habis", dijawab: Object.values(responses).filter(terjawab).length, total: questions.length, lanjut: habis } : { jenis: "menilai" }} />}
       <TampilanCbt
         tandaAir={tandaAir}
         onPosisi={(nomorAsli) => {

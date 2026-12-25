@@ -618,7 +618,7 @@ export default function TampilanCbt({
               }}
               className="mt-4 min-h-12 w-full rounded-xl bg-green-700 px-4 text-base font-extrabold text-white active:bg-green-800"
             >
-              Selesai dan kirim jawaban
+              Selesai Dan Kirim Jawaban
             </button>
           </div>
         </div>
@@ -759,7 +759,7 @@ export default function TampilanCbt({
                 disabled={submitting}
                 className="min-h-12 rounded-xl border-2 border-slate-300 bg-white px-4 text-base font-bold text-slate-800 active:bg-slate-100 disabled:opacity-50"
               >
-                Kembali mengerjakan
+                Kembali Mengerjakan
               </button>
               <button
                 type="button"
@@ -770,7 +770,7 @@ export default function TampilanCbt({
                 }}
                 className="min-h-12 rounded-xl bg-green-700 px-5 text-base font-extrabold text-white active:bg-green-800 disabled:opacity-50"
               >
-                {submitting ? "Mengirim…" : "Ya, kirim jawaban"}
+                {submitting ? "Mengirim…" : "Ya, Kirim Jawaban"}
               </button>
             </div>
           </div>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Attempt, QuizSettings } from "@/lib/types";
 import { rankAttempts, computeBadges } from "@/lib/gamification";
+import { TRY_OUT_1 } from "@/lib/siaptka";
 import { tesSiapTka } from "@/lib/tes-siaptka";
 
 /** Angka untuk dibaca anak: paling banyak satu desimal, koma desimal (nilai sebagian dari soal tabel bisa pecahan). */
@@ -52,7 +53,7 @@ export default async function AttemptResultPage({
   const tesPersiapan = punyaKode && tesSiapTka((kuis as { title: string } | null)?.title);
   // Try Out 1 Matematika SD adalah pintu masuk paket itu: bagi peserta berkode, langkah berikutnya latihan harian yang
   // disusun dari hasil ini, bukan daftar try out.
-  const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === "Try Out TKA Matematika SD Kelas 6";
+  const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === TRY_OUT_1;
   const typedAttempt = attempt;
   const settings = hasil.settings ?? {};
   const hasPendingGrading = typedAttempt.total_score === null;
@@ -175,11 +176,11 @@ export default async function AttemptResultPage({
         <div className="mt-6 text-center">
           {pintuPersiapan && (
             <a href="/umum/persiapan" className="tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white mb-4">
-              Lihat hasil per topik
+              Lihat Hasilku
             </a>
           )}
           <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-flex min-h-11 items-center px-4 text-base font-bold text-tera-tua underline underline-offset-4" : "tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white"}>
-            {tesPersiapan ? "Lihat kemajuanmu" : "Kembali ke Beranda Try Out"}
+            {tesPersiapan ? "Lihat Kemajuanmu" : "Kembali ke Beranda Try Out"}
           </a>
         </div>
       )}
