@@ -1,6 +1,6 @@
 "use server";
 
-import { BERANDA_SIAPTKA, COOKIE_BERANGKAT, paketSiapTka } from "@/lib/siaptka";
+import { BERANDA_SIAPTKA, COOKIE_BERANGKAT, nomorSiapTka, paketSiapTka } from "@/lib/siaptka";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -178,8 +178,9 @@ async function pulangKeSiapTka(shareCode: string): Promise<string | null> {
       supabase.from("quizzes").select("title").eq("share_code", shareCode).maybeSingle(),
       supabase.auth.getUser(),
     ]);
-    if (!paketSiapTka((kuis as { title: string } | null)?.title)) return null;
-    return !akun.user || simpanan.get(COOKIE_BERANGKAT)?.value ? BERANDA_SIAPTKA : null;
+    const judul = (kuis as { title: string } | null)?.title;
+    if (!judul || !paketSiapTka(judul)) return null;
+    return !akun.user || simpanan.get(COOKIE_BERANGKAT)?.value ? `${BERANDA_SIAPTKA}/hasil?n=${nomorSiapTka(judul)}` : null;
   } catch {
     return null;
   }

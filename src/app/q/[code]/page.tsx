@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import type { McqOptions, Question, Quiz, QuizSettings } from "@/lib/types";
 import QuizForm from "./QuizForm";
 import StudentLogin from "./StudentLogin";
+import { COOKIE_BERANGKAT, paketSiapTka, pembukaSiapTka } from "@/lib/siaptka";
 import { judulTampil, tesSiapTka } from "@/lib/tes-siaptka";
 
 /** Satu baris dari `assessment_entry()` — paket soal ini di sesi ini, plus hak murid yang login. */
@@ -27,10 +28,10 @@ export default async function PublicQuizPage({
   searchParams,
 }: {
   params: Promise<{ code: string }>;
-  searchParams: Promise<{ error?: string; kode?: string }>;
+  searchParams: Promise<{ error?: string; kode?: string; banding?: string; akhir?: string }>;
 }) {
   const { code } = await params;
-  const { error, kode: kodeParam } = await searchParams;
+  const { error, kode: kodeParam, banding, akhir } = await searchParams;
   const supabase = await createClient();
   // Sesi kode Tera (cookie httpOnly di alamat yang sama). Dipakai bila alamat tidak membawa `?kode=`,
   // mis. peserta kembali dari halaman hasil ke mata pelajaran berikutnya, supaya layar masuk lama
@@ -201,6 +202,10 @@ export default async function PublicQuizPage({
     redirect("/masuk");
   }
 
+  // Peserta SiapTKA mendapat layar "Siap?" sendiri. Siswa bimbel yang membukanya dari Sora tetap memakai konfirmasi biasa.
+  const dariSiapTka = !akun || Boolean((await cookies()).get(COOKIE_BERANGKAT)?.value);
+  const pembuka = identitasAwal && dariSiapTka && paketSiapTka(typedQuiz.title) ? pembukaSiapTka(typedQuiz.title, identitasAwal.nama, { banding, akhir }) : null;
+
   // Daftar paket try out TKA yang bisa dipilih di halaman masuk. Hanya paket
   // bertampilan TKA yang sudah terbit; paket lain (asesmen kelas, remedial)
   // tidak ikut terdaftar supaya kodenya tidak tersebar lewat daftar ini.
@@ -257,6 +262,7 @@ export default async function PublicQuizPage({
             assessment={entry ? { studentName } : null}
             identitasAwal={identitasAwal}
             penguji={penguji}
+            pembuka={pembuka}
           />
         </div>
       )}

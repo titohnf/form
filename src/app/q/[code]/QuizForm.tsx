@@ -8,7 +8,8 @@ import QuestionInput from "@/lib/QuestionInput";
 import TampilanCbt, { type KondisiCbt } from "./TampilanCbt";
 import MasukCbt from "./MasukCbt";
 import LayarKirim from "./LayarKirim";
-import { paketSiapTka } from "@/lib/siaptka";
+import type { PembukaSiapTka } from "./SiapSiapTka";
+import { GAGAL_MULAI, paketSiapTka } from "@/lib/siaptka";
 import { percobaanMasihBerjalan, startAttempt, startAssessmentAttempt, mulaiDenganKode, mulaiDenganAkun, saveAnswer, finalizeAttempt, kirimPercobaan, jawabanTersimpan, catatKejadian, catatPosisi } from "./actions";
 import { susunUntukPeserta } from "@/lib/acak";
 import { terjawab } from "@/lib/terjawab";
@@ -51,6 +52,7 @@ export default function QuizForm({
   assessment,
   identitasAwal,
   penguji = false,
+  pembuka = null,
 }: {
   quizId: string;
   shareCode: string;
@@ -80,6 +82,8 @@ export default function QuizForm({
   /** Peserta yang dibawa dari Tera dengan `?kode=`: identitas sudah pasti, layar masuk dilewati. */
   /** Akun penguji: layar konfirmasi memberi tahu bahwa jadwal diabaikan. */
   penguji?: boolean;
+  /** Peserta SiapTKA: isi layar "Siap?" yang menggantikan halaman konfirmasi. */
+  pembuka?: PembukaSiapTka | null;
   identitasAwal: { tipe: "kode"; kode: string; nama: string } | { tipe: "akun"; nama: string } | null;
 }) {
   const [step, setStep] = useState<"name" | "quiz" | "submitting">("name");
@@ -266,7 +270,7 @@ export default function QuizForm({
       }
     }
     if (!result) {
-      setError("Try out belum bisa dimulai karena koneksi bermasalah. Periksa internetmu, muat ulang halaman, lalu coba lagi.");
+      setError(pembuka ? GAGAL_MULAI : "Try out belum bisa dimulai karena koneksi bermasalah. Periksa internetmu, muat ulang halaman, lalu coba lagi.");
       return;
     }
     if ("error" in result) {
@@ -394,6 +398,7 @@ export default function QuizForm({
         namaIdentitas={identitas?.nama ?? null}
         dariMenu={identitasAwal !== null}
         penguji={penguji}
+        pembuka={pembuka}
         students={students}
         studentId={studentId}
         onStudentId={setStudentId}

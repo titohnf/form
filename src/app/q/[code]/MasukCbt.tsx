@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { paketSiapTka } from "@/lib/siaptka";
+import { BERANDA_SIAPTKA, GAGAL_MULAI, paketSiapTka } from "@/lib/siaptka";
+import SiapSiapTka, { type PembukaSiapTka } from "./SiapSiapTka";
 import PitaBiru from "./PitaBiru";
 
 interface Student {
@@ -26,6 +27,7 @@ export default function MasukCbt({
   namaIdentitas,
   dariMenu = false,
   penguji = false,
+  pembuka = null,
   students,
   studentId,
   onStudentId,
@@ -49,6 +51,8 @@ export default function MasukCbt({
   dariMenu?: boolean;
   /** Akun penguji: tampilkan banner di layar konfirmasi. */
   penguji?: boolean;
+  /** Peserta SiapTKA: layar "Siap?" menggantikan halaman konfirmasi. */
+  pembuka?: PembukaSiapTka | null;
   students: Student[];
   studentId: string;
   onStudentId: (id: string) => void;
@@ -108,11 +112,12 @@ export default function MasukCbt({
 
   async function mulai() {
     mintaLayarPenuh();
+    setGalatLokal(null);
     setMemulai(true);
     try {
       await onMulai();
     } catch {
-      setGalatLokal("Try out belum bisa dimulai. Periksa internetmu, lalu coba lagi.");
+      setGalatLokal(pembuka ? GAGAL_MULAI : "Try out belum bisa dimulai. Periksa internetmu, lalu coba lagi.");
     } finally {
       setMemulai(false);
     }
@@ -121,6 +126,15 @@ export default function MasukCbt({
   const pesan = galatLokal ?? error;
   // SiapTKA: kartu dan tombol kedua datar, hanya tombol utama yang bertepi bawah tebal. Try out bimbel tetap seperti semula.
   const siapTka = paketSiapTka(judul);
+
+  // Gagal dimulai: keluar lagi dari layar penuh, supaya anak bisa memeriksa internetnya.
+  useEffect(() => {
+    if (pembuka && pesan && document.fullscreenElement) void document.exitFullscreen().catch(() => {});
+  }, [pembuka, pesan]);
+
+  if (pembuka) {
+    return <SiapSiapTka p={pembuka} jumlahSoal={jumlahSoal} menit={menit} penguji={penguji} galat={pesan} memulai={memulai} onMulai={mulai} onNanti={() => (window.location.href = BERANDA_SIAPTKA)} />;
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-100">
