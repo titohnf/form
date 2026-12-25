@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { paketSiapTka } from "@/lib/siaptka";
 import PitaBiru from "./PitaBiru";
 
 interface Student {
@@ -118,12 +119,14 @@ export default function MasukCbt({
   }
 
   const pesan = galatLokal ?? error;
+  // SiapTKA: kartu dan tombol kedua datar, hanya tombol utama yang bertepi bawah tebal. Try out bimbel tetap seperti semula.
+  const siapTka = paketSiapTka(judul);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-slate-100">
       <PitaBiru />
       <main className="flex flex-1 items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border-2 border-b-4 border-slate-200 border-b-slate-300 bg-white p-5 sm:p-8">
+        <div className={`w-full max-w-md rounded-2xl border-2 border-slate-200 bg-white p-5 sm:p-8 ${siapTka ? "" : "border-b-4 border-b-slate-300"}`}>
           {tahap === "masuk" ? (
             <>
               <div className="flex flex-col items-center text-center">
@@ -263,7 +266,7 @@ export default function MasukCbt({
                     type="button"
                     onClick={dariMenu ? kembaliKeMenu : () => setTahap("masuk")}
                     disabled={memulai}
-                    className="min-h-12 rounded-xl border-2 border-b-4 border-slate-200 border-b-slate-300 bg-white px-4 text-base font-bold text-slate-800 active:bg-slate-100"
+                    className={`min-h-12 rounded-xl border-2 bg-white px-4 text-base font-bold text-slate-800 active:bg-slate-100 ${siapTka ? "border-slate-300" : "border-b-4 border-slate-200 border-b-slate-300"}`}
                   >
                     Kembali
                   </button>

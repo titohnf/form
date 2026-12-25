@@ -8,6 +8,7 @@ import QuestionInput from "@/lib/QuestionInput";
 import TampilanCbt, { type KondisiCbt } from "./TampilanCbt";
 import MasukCbt from "./MasukCbt";
 import LayarKirim from "./LayarKirim";
+import { paketSiapTka } from "@/lib/siaptka";
 import { percobaanMasihBerjalan, startAttempt, startAssessmentAttempt, mulaiDenganKode, mulaiDenganAkun, saveAnswer, finalizeAttempt, kirimPercobaan, jawabanTersimpan, catatKejadian, catatPosisi } from "./actions";
 import { susunUntukPeserta } from "@/lib/acak";
 import { terjawab } from "@/lib/terjawab";
@@ -463,7 +464,7 @@ export default function QuizForm({
     return (
       <>
       {galatKirim ? (
-        <LayarKirim k={{ jenis: "belum", kirimLagi: () => void handleSubmit() }} />
+        <LayarKirim siapTka={paketSiapTka(judul)} k={{ jenis: "belum", kirimLagi: () => void handleSubmit() }} />
       ) : (
         peringatanTunda && (
           <div role="status" className="fixed inset-x-0 top-0 z-[60] bg-amber-500 px-4 py-2 text-center text-sm font-medium text-white shadow-lg">
@@ -471,7 +472,7 @@ export default function QuizForm({
           </div>
         )
       )}
-      {step === "submitting" && <LayarKirim k={habis ? { jenis: "habis", dijawab: Object.values(responses).filter(terjawab).length, total: questions.length, lanjut: habis } : { jenis: "menilai" }} />}
+      {step === "submitting" && <LayarKirim siapTka={paketSiapTka(judul)} k={habis ? { jenis: "habis", dijawab: Object.values(responses).filter(terjawab).length, total: questions.length, lanjut: habis } : { jenis: "menilai" }} />}
       <TampilanCbt
         tandaAir={tandaAir}
         onPosisi={(nomorAsli) => {
