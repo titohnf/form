@@ -1,5 +1,6 @@
 "use server";
 
+import { BERANDA_SIAPTKA, COOKIE_BERANGKAT, paketSiapTka } from "@/lib/siaptka";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
@@ -164,6 +165,26 @@ export async function finalizeAttempt(shareCode: string, attemptId: string) {
 }
 
 /**
+ * Peserta SiapTKA diantar langsung ke hasil di SiapTKA, tanpa halaman hasil di sini. Berlaku bagi pemegang kode tanpa akun,
+ * dan bagi siswa bimbel yang berangkat dari SiapTKA. Galat apa pun = halaman hasil biasa.
+ */
+async function pulangKeSiapTka(shareCode: string): Promise<string | null> {
+  try {
+    const simpanan = await cookies();
+    if (!simpanan.get("kode_peserta")?.value) return null;
+    const supabase = await createClient();
+    const [{ data: kuis }, { data: akun }] = await Promise.all([
+      supabase.from("quizzes").select("title").eq("share_code", shareCode).maybeSingle(),
+      supabase.auth.getUser(),
+    ]);
+    if (!paketSiapTka((kuis as { title: string } | null)?.title)) return null;
+    return !akun.user || simpanan.get(COOKIE_BERANGKAT)?.value ? BERANDA_SIAPTKA : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Kirim percobaan TKA dan KEMBALIKAN alamat hasilnya (tidak redirect di server). Layar ujian
  * memanggil ini dengan pengulangan: bila koneksi putus di tengah pengiriman, panggilannya
  * dicoba lagi dan salinan jawaban di perangkat tidak dihapus sebelum server menjawab sukses.
@@ -172,14 +193,14 @@ export async function finalizeAttempt(shareCode: string, attemptId: string) {
 export async function kirimPercobaan(
   shareCode: string,
   attemptId: string,
-): Promise<{ url: string } | { galat: string }> {
+): Promise<{ url: string; luar?: string } | { galat: string }> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("kirim_percobaan", { p_attempt_id: attemptId });
   if (error && !error.message.includes("sudah_dikirim")) {
     if (error.message.includes("percobaan_tidak_ditemukan")) return { galat: "tidak_ditemukan" };
     return { galat: "gagal" };
   }
-  return { url: `/q/${shareCode}/result/${attemptId}` };
+  return { url: `/q/${shareCode}/result/${attemptId}`, luar: (await pulangKeSiapTka(shareCode)) ?? undefined };
 }
 
 /**

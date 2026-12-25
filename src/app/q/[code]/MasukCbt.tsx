@@ -222,7 +222,7 @@ export default function MasukCbt({
             </>
           ) : (
             <>
-              <h1 className="text-lg font-semibold text-gray-900">Konfirmasi Data Peserta</h1>
+              <h1 className="text-lg font-semibold text-gray-900">Siap mulai?</h1>
               <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
                 <dt className="text-gray-500">Nama</dt>
                 <dd className="font-medium text-gray-900">{nama}</dd>
@@ -239,14 +239,13 @@ export default function MasukCbt({
               </dl>
 
               <div className="mt-5 rounded bg-blue-50 p-4">
-                <p className="text-sm font-semibold text-blue-900">Petunjuk pengerjaan</p>
+                <p className="text-sm font-semibold text-blue-900">Yang perlu kamu tahu</p>
                 <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-blue-900">
-                  <li>Soal tampil satu per satu. Kamu bisa kembali ke soal sebelumnya.</li>
-                  <li>Tandai soal yang masih ragu-ragu dengan tombol Ragu-ragu.</li>
-                  <li>Buka Daftar soal untuk melihat soal yang sudah dan belum dijawab.</li>
-                  <li>Tekan sebuah gambar untuk memperbesarnya. Ukuran huruf soal bisa diubah dengan tombol A.</li>
-                  {menit && <li>Waktu berjalan setelah kamu menekan tombol Mulai. Jawaban terkirim otomatis saat waktu habis.</li>}
-                  <li>Jangan menutup atau memuat ulang halaman, dan jangan berpindah tab atau aplikasi selama mengerjakan. Ujian berjalan di layar penuh, dan setiap kali kamu meninggalkan halaman, kejadiannya dicatat dan dapat dilihat oleh tutor.</li>
+                  <li>Soal tampil satu per satu, dan kamu bisa kembali ke soal sebelumnya.</li>
+                  <li>Belum yakin? Tandai dengan Ragu-ragu, lalu cek lagi lewat Daftar soal.</li>
+                  <li>Tekan gambar untuk memperbesarnya. Tombol A mengubah ukuran huruf.</li>
+                  {menit && <li>Waktu berjalan sejak kamu menekan Mulai. Saat waktu habis, jawabanmu terkirim sendiri.</li>}
+                  <li>Tetap di halaman ini sampai selesai. Berpindah tab atau aplikasi akan dicatat dan bisa dilihat tutor.</li>
                 </ul>
               </div>
 

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Attempt, QuizSettings } from "@/lib/types";
+import { tesLanjutanSiapTka, TRY_OUT_1 } from "@/lib/siaptka";
 import { rankAttempts, computeBadges } from "@/lib/gamification";
 
 /** Angka untuk dibaca anak: paling banyak satu desimal, koma desimal (nilai sebagian dari soal tabel bisa pecahan). */
@@ -48,10 +49,10 @@ export default async function AttemptResultPage({
 
   // Tes Perkembangan milik paket Persiapan TKA: hasilnya langsung dibuka, dan anak kembali ke latihannya, bukan ke daftar try out.
   const { data: kuis } = await supabase.from("quizzes").select("title").eq("share_code", code).maybeSingle();
-  const tesPersiapan = punyaKode && Boolean((kuis as { title: string } | null)?.title?.startsWith("Tes Perkembangan"));
+  const tesPersiapan = punyaKode && Boolean((kuis as { title: string } | null)?.title && tesLanjutanSiapTka((kuis as { title: string }).title));
   // Try Out 1 Matematika SD adalah pintu masuk paket itu: bagi peserta berkode, langkah berikutnya latihan harian yang
   // disusun dari hasil ini, bukan daftar try out.
-  const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === "Try Out TKA Matematika SD Kelas 6";
+  const pintuPersiapan = punyaKode && !penggunaLogin && (kuis as { title: string } | null)?.title === TRY_OUT_1;
   const typedAttempt = attempt;
   const settings = hasil.settings ?? {};
   const hasPendingGrading = typedAttempt.total_score === null;
@@ -164,11 +165,11 @@ export default async function AttemptResultPage({
         <div className="mt-6 text-center">
           {pintuPersiapan && (
             <a href="/umum/persiapan" className="mb-4 block rounded-full bg-blue-600 px-6 py-3 text-base font-semibold text-white hover:bg-blue-700">
-              Lihat latihan dari hasil ini
+              Lihat Hasilku
             </a>
           )}
           <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-block px-4 py-2.5 text-sm font-semibold text-blue-700 underline" : "inline-block rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"}>
-            {tesPersiapan ? "Lihat kemajuanmu" : "Kembali ke Beranda Try Out"}
+            {tesPersiapan ? "Lihat Kemajuanmu" : "Kembali ke Beranda Try Out"}
           </a>
         </div>
       )}
