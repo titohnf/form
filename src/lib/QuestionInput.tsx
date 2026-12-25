@@ -170,7 +170,7 @@ export default function QuestionInput({
       )}
 
       {question.type === "statement_grid" && (
-        <StatementGridInput question={question} value={value} onChange={onChange} tabel={tabel} teksIsi={teksIsi} />
+        <StatementGridInput question={question} value={value} onChange={onChange} tabel={tabel} teksIsi={teksIsi} zoom={Number(kolom?.gaya.zoom ?? 1)} />
       )}
     </>
   );
@@ -229,12 +229,15 @@ function StatementGridInput({
   onChange,
   tabel,
   teksIsi,
+  zoom,
 }: {
   question: Question;
   value: unknown;
   onChange: (value: unknown) => void;
   tabel: boolean;
   teksIsi: string;
+  /** Perbesaran isi soal yang dipilih murid (1 = kecil, 1.3 = sedang). */
+  zoom: number;
 }) {
   const options = question.options as StatementGridOptions | null;
   const statements = options?.statements ?? [];
@@ -249,11 +252,18 @@ function StatementGridInput({
   }
 
   if (tabel) {
+    // Di HP pun pernyataan disajikan sebagai tabel. Kolom jawabannya 56px di layar pada
+    // ukuran font apa pun (dibagi --z), supaya kalimat mendapat sisa lebarnya. Kartu hanya
+    // dipakai bila tabel tidak terbaca: judul kolom panjang, pernyataan bergambar, atau
+    // murid memilih font besar.
+    const judulPendek = [trueLabel, falseLabel].every(
+      (l) => l.length <= 14 && l.split(/\s+/).every((kata) => kata.length <= 7),
+    );
+    const tabelDiHp = judulPendek && zoom < 1.5 && !statements.some((s) => /\[gambar:/i.test(s));
     return (
       <>
-      {/* Layar sempit (HP): tabel tiga kolom membuat kalimat pernyataan terpotong satu kata per
-          baris. Di sini tiap pernyataan menjadi kartu, pilihannya dua tombol di bawah kalimat.
-          Dua tampilan ini membaca dan menulis jawaban yang sama. */}
+      {/* Kartu dan tabel membaca dan menulis jawaban yang sama. */}
+      {!tabelDiHp && (
       <div className="mt-3 flex flex-col gap-3 sm:hidden">
         {judulBaris && (
           <p className="text-xs font-semibold text-gray-500">
@@ -293,15 +303,16 @@ function StatementGridInput({
           </div>
         ))}
       </div>
-      <div className="mt-3 hidden max-w-full overflow-x-auto sm:block">
+      )}
+      <div className={`mt-3 max-w-full overflow-x-auto ${tabelDiHp ? "" : "hidden sm:block"}`}>
         <table className={`w-full border-collapse ${teksIsi}`}>
           <thead>
             <tr>
-              <th className="border border-gray-400 bg-gray-100 px-3 py-2 text-left font-semibold">
+              <th className="border border-gray-400 bg-gray-100 px-2 py-2 text-left font-semibold sm:px-3">
                 <MathText text={judulBaris || "Pernyataan"} />
               </th>
               {[trueLabel, falseLabel].map((label) => (
-                <th key={label} className="w-28 border border-gray-400 bg-gray-100 px-2 py-2 text-center font-semibold sm:w-40">
+                <th key={label} className="w-[calc(56px/var(--z,1))] border border-gray-400 bg-gray-100 px-0.5 py-2 text-center text-[length:calc(12px/var(--z,1))] font-semibold sm:w-40 sm:px-2 sm:text-[length:inherit]">
                   <MathText text={label} />
                 </th>
               ))}
@@ -310,7 +321,7 @@ function StatementGridInput({
           <tbody>
             {statements.map((statement, i) => (
               <tr key={i}>
-                <td className="border border-gray-400 px-3 py-2 align-middle">
+                <td className="border border-gray-400 px-2 py-2 align-middle sm:px-3">
                   <MathText text={statement} />
                 </td>
                 {([true, false] as const).map((answer) => (
