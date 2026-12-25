@@ -176,7 +176,7 @@ export default async function AttemptResultPage({
         <div className="mt-6 text-center">
           {pintuPersiapan && (
             <a href="/umum/persiapan" className="tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white mb-4">
-              Lihat Hasilku
+              Lihat Hasil
             </a>
           )}
           <a href={tesPersiapan ? "/umum/persiapan" : berandaTryOut} className={pintuPersiapan ? "inline-flex min-h-11 items-center px-4 text-base font-bold text-tera-tua underline underline-offset-4" : "tebing flex min-h-12 items-center justify-center rounded-xl bg-tera px-5 py-3 text-base font-extrabold text-white"}>

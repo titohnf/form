@@ -13,7 +13,7 @@ function Lingkaran({ siapTka, children }: { siapTka: boolean; children: ReactNod
 
 /** Layar penuh dengan satu pesan dan paling banyak satu tombol, menutupi soal yang sudah tidak bisa diubah. */
 export default function LayarKirim({ k, siapTka = false }: { k: KeadaanKirim; /** Paket SiapTKA: latar abu muda. Try out bimbel tetap putih. */ siapTka?: boolean }) {
-  const tombol = k.jenis === "habis" ? { teks: "Lihat Hasilku", aksi: k.lanjut } : k.jenis === "belum" ? { teks: "Kirim Lagi", aksi: k.kirimLagi } : null;
+  const tombol = k.jenis === "habis" ? { teks: "Lihat Hasil", aksi: k.lanjut } : k.jenis === "belum" ? { teks: "Kirim Lagi", aksi: k.kirimLagi } : null;
   return (
     <div role={k.jenis === "belum" ? "alert" : "status"} className={`fixed inset-0 z-[100] flex flex-col overflow-y-auto text-slate-900 ${siapTka ? "bg-slate-100" : "bg-white"}`} style={HURUF}>
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-7 py-10 text-center">
